@@ -42,7 +42,8 @@ readlater/
   scripts/    one-off batch jobs (python -m readlater.scripts...)
 ```
 
-Rule: only `store/` runs SQL, and `store/` imports nothing from the other packages.
+Rule: in app code only `store/` runs SQL, and `store/` imports nothing from the other packages.
+`evals/` and `scripts/` may query the DB directly (they check or repair data).
 
 ## Flow
 ![Architecture](docs/architecture.png)
