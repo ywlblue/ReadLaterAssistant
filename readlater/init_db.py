@@ -1,6 +1,6 @@
 from readlater.chunks import connect_chunks
 from readlater.events import connect_events
-from readlater.review import connect_review
+from readlater.store.reviews import connect_review
 from readlater.storage import connect
 
 

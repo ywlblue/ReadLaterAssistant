@@ -102,7 +102,8 @@ from readlater.digest import digest as real_digest  # noqa: E402
 from readlater.events import connect_events  # noqa: E402
 from readlater.fetch import FetchResult  # noqa: E402
 from readlater.model import LLMTimeOutException  # noqa: E402
-from readlater.review import connect_review, review_reason as real_review_reason  # noqa: E402
+from readlater.review import review_reason as real_review_reason  # noqa: E402
+from readlater.store.reviews import connect_review  # noqa: E402
 from readlater.schemas import SavedItemDigest  # noqa: E402
 from readlater.storage import connect  # noqa: E402
 from readlater.tools import search_saved as real_search_saved  # noqa: E402

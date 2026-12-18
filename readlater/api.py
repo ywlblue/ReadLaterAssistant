@@ -20,7 +20,8 @@ from readlater.index import build_index
 from readlater.init_db import init_db
 from readlater.logging_config import setup_logging
 from readlater.model import LLMTimeOutException
-from readlater.review import select_review, review_reason, record_review, record_opened
+from readlater.review import select_review, review_reason
+from readlater.store.reviews import record_review, record_opened
 from readlater.schemas import SavedItemDigest, DigestParseError
 from readlater.storage import save_item, record_fetch, record_digest, save_snapshot
 from readlater.tools import SearchHit, search_saved
