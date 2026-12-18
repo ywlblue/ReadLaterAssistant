@@ -7,7 +7,8 @@ from pydantic import BaseModel
 
 from readlater.db import get_connection
 from readlater.embeddings import embed_texts
-from readlater.index import retrieve, set_up_chroma
+from readlater.index import retrieve
+from readlater.store import items as items_store
 
 MAX_DISTANCE = 0.6
 
@@ -48,8 +49,7 @@ def search_saved(query: str, collection: Collection, connection: sqlite3.Connect
 
     top = list(unique_items.items())[:k]
     ids = [item_id for item_id, _ in top]
-    placeholders = ",".join("?" * len(ids))  # "?,?,?"
-    rows = connection.execute(f"SELECT * FROM saved_items WHERE id IN ({placeholders})", ids).fetchall()
+    rows = items_store.get_items(connection, ids)
 
     results = []
     titles = {r["id"]: r for r in rows}
@@ -66,22 +66,8 @@ def search_saved(query: str, collection: Collection, connection: sqlite3.Connect
 
 def list_saves(connection: sqlite3.Connection, limit: int = 10,
                domain: str | None = None, since: datetime | None = None) -> list[SavedItemSummary]:
-    query = "SELECT * FROM saved_items"
-    conditions = []
-    params = []
-    if domain is not None:
-        conditions.append("domain = ?")
-        params.append(domain)
-    if since is not None:
-        conditions.append("saved_at >= ?")
-        params.append(since.isoformat())
-
-    if len(conditions) > 0:
-        query += " WHERE " + " AND ".join(conditions)
-    query += " ORDER BY saved_at DESC"
-    query += " LIMIT ?"
-    params.append(limit)
-    saved_items = connection.execute(query, params).fetchall()
+    saved_items = items_store.list_items(connection, limit, domain=domain,
+                                         since=since.isoformat() if since is not None else None)
 
     results = []
     for item in saved_items:
@@ -91,7 +77,8 @@ def list_saves(connection: sqlite3.Connection, limit: int = 10,
 
 
 if __name__ == '__main__':
-    clt = set_up_chroma()
+    from readlater.chroma_config import setup_chroma
+    clt = setup_chroma()
     conn = get_connection()
     # llm_answer = search_saved("python", clt, conn)
     # print(llm_answer)

@@ -85,3 +85,29 @@ def set_digest(conn: sqlite3.Connection, item_id: str, digest_json: Optional[str
                  (digest_json, status, error, item_id))
     conn.commit()
     return get_item(conn, item_id)
+
+
+def get_items(conn: sqlite3.Connection, item_ids: list[str]) -> list[sqlite3.Row]:
+    if not item_ids:
+        return []
+    placeholders = ",".join("?" * len(item_ids))  # "?,?,?"
+    return conn.execute(f"SELECT * FROM saved_items WHERE id IN ({placeholders})", item_ids).fetchall()
+
+
+def list_items(conn: sqlite3.Connection, limit: int, domain: Optional[str] = None,
+               since: Optional[str] = None) -> list[sqlite3.Row]:
+    """Newest first. `since` is ISO text compared with saved_at."""
+    query = "SELECT * FROM saved_items"
+    conditions = []
+    params = []
+    if domain is not None:
+        conditions.append("domain = ?")
+        params.append(domain)
+    if since is not None:
+        conditions.append("saved_at >= ?")
+        params.append(since)
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    query += " ORDER BY saved_at DESC LIMIT ?"
+    params.append(limit)
+    return conn.execute(query, params).fetchall()

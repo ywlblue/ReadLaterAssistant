@@ -1,51 +1,29 @@
 import sqlite3
-from typing import Iterator
+from pathlib import Path
 
 import chromadb
 from chromadb.api.models.Collection import Collection
 
 from readlater.chunks import Strategy
 from readlater.embeddings import embed_texts, EMBEDDING_MODEL
+from readlater.store.chunks import iter_chunks_for_index
 from readlater.store.items import connect
 
 COLLECTION_NAME = f"chunks_{Strategy().strategy_info}_{EMBEDDING_MODEL}"
+CHROMA_PATH = Path(__file__).resolve().parent.parent / "data" / "chroma"
 
 
 def set_up_chroma():
-    client = chromadb.PersistentClient(path="data/chroma")
+    """Get or create the collection (for building the index). Readers use chroma_config.setup_chroma()."""
+    client = chromadb.PersistentClient(path=str(CHROMA_PATH))
     return client.get_or_create_collection(
         name=COLLECTION_NAME,
         metadata={"hnsw:space": "cosine"},
     )
 
 
-def load_chunks(conn: sqlite3.Connection, count: int = 100, item_id: str = None) -> Iterator[list[dict]]:
-    chunk_query = """
-                    SELECT
-                    c.id AS chunk_id,
-                    c.content_text AS chunk_content,
-                    c.item_id AS item_id,
-                    s.url AS url,
-                    s.domain AS domain,
-                    CAST(strftime('%Y%m%d', s.saved_at) AS INTEGER) AS saved_day,
-                    s.saved_at_origin AS saved_at_origin,
-                    c.chunk_index AS chunk_index
-                FROM saved_items s
-                INNER JOIN chunks c ON s.id = c.item_id
-                
-            """
-    params = []
-    if item_id:
-        chunk_query += " WHERE s.id = ?"
-        params.append(item_id)
-    cursor = conn.execute(chunk_query, params)
-
-    while rows := cursor.fetchmany(count):
-        yield [dict(row) for row in rows]
-
-
 def build_index(collection: Collection, conn: sqlite3.Connection, embed=embed_texts, item_id: str = None):
-    for chunks in load_chunks(conn, item_id=item_id):
+    for chunks in iter_chunks_for_index(conn, item_id=item_id):
         chunk_ids = []
         documents = []
         metadata_lists = []

@@ -2,11 +2,10 @@ from pathlib import Path
 
 import chromadb
 
-from readlater.index import COLLECTION_NAME
+from readlater.index import CHROMA_PATH, COLLECTION_NAME
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES_PATH = ROOT / "eval" / "baseline.jsonl"
-CHROMA_PATH = ROOT / "data" / "chroma"
 
 
 def setup_chroma():
