@@ -6,7 +6,8 @@ import requests
 
 from readlater.fetch import download
 from readlater.logging_config import setup_logging
-from readlater.storage import connect, save_snapshot
+from readlater.storage import save_snapshot
+from readlater.store.items import connect
 
 logger = logging.getLogger(__name__)
 

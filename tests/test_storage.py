@@ -1,6 +1,7 @@
 import pytest
 
-from readlater.storage import connect, count_items, save_item, save_snapshot
+from readlater.storage import save_item, save_snapshot
+from readlater.store.items import connect, count_items
 from readlater.urls import InvalidUrlError
 
 

@@ -6,7 +6,7 @@ from chromadb.api.models.Collection import Collection
 
 from readlater.chunks import Strategy
 from readlater.embeddings import embed_texts, EMBEDDING_MODEL
-from readlater.storage import connect
+from readlater.store.items import connect
 
 COLLECTION_NAME = f"chunks_{Strategy().strategy_info}_{EMBEDDING_MODEL}"
 

@@ -4,7 +4,8 @@ import pytest
 import requests
 
 from readlater.fetch import MAX_BYTES, Page, fetch_url
-from readlater.storage import connect, record_fetch, save_item
+from readlater.storage import record_fetch, save_item
+from readlater.store.items import connect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

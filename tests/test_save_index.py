@@ -11,7 +11,7 @@ from readlater import chunks
 from readlater import index
 from readlater.fetch import FetchResult
 from readlater.schemas import SavedItemDigest, DigestParseError
-from readlater.storage import connect
+from readlater.store.items import connect
 
 URL = "https://example.com/henry-viii"
 # Longer than chunk_size (1000) so it splits into several chunks

@@ -9,7 +9,8 @@ from readlater.fetch import FetchResult
 from readlater.schemas import DigestParseError, SavedItemDigest
 from readlater.events import connect_events
 from readlater.store.reviews import connect_review
-from readlater.storage import connect, save_item, record_digest
+from readlater.storage import save_item, record_digest
+from readlater.store.items import connect
 
 
 def test_save_empty_url(monkeypatch, tmp_path):

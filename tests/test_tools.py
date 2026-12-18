@@ -4,7 +4,7 @@ import uuid
 import chromadb
 import pytest
 
-from readlater.storage import connect
+from readlater.store.items import connect
 from readlater.tools import search_saved, list_saves
 
 client = chromadb.EphemeralClient()

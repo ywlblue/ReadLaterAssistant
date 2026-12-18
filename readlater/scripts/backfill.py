@@ -1,4 +1,4 @@
-from readlater.storage import connect
+from readlater.store.items import connect
 
 
 def oneoff_backfill():

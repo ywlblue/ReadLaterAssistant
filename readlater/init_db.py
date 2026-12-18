@@ -1,7 +1,7 @@
 from readlater.chunks import connect_chunks
 from readlater.events import connect_events
 from readlater.store.reviews import connect_review
-from readlater.storage import connect
+from readlater.store.items import connect
 
 
 def init_db(db_path=None):

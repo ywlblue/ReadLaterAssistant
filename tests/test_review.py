@@ -7,7 +7,8 @@ from readlater.fetch import FetchResult
 from readlater.review import select_review, review_reason
 from readlater.store.reviews import connect_review, record_review, record_opened
 from readlater.schemas import SavedItemDigest
-from readlater.storage import connect, save_item, record_digest, record_fetch
+from readlater.storage import save_item, record_digest, record_fetch
+from readlater.store.items import connect
 
 
 def fake_call_model_valid(instructions, query):
