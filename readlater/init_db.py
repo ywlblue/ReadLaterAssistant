@@ -1,4 +1,4 @@
-from readlater.chunks import connect_chunks
+from readlater.store.chunks import connect_chunks
 from readlater.events import connect_events
 from readlater.store.reviews import connect_review
 from readlater.store.items import connect

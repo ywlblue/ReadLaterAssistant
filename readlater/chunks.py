@@ -1,23 +1,11 @@
+"""Chunking rules: split strategy, stable chunk ids. SQL lives in store/chunks.py."""
 import hashlib
-import sqlite3
 from dataclasses import dataclass
-from typing import Optional
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from readlater.db import get_connection
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS chunks (
-    id TEXT PRIMARY KEY,
-    item_id TEXT NOT NULL REFERENCES saved_items(id),
-    content_text TEXT NOT NULL,
-    chunk_index INTEGER NOT NULL,
-    strategy TEXT,
-    UNIQUE(item_id, chunk_index, strategy)
-)
-"""
+from readlater.store.chunks import connect_chunks, count_by_item, insert_chunks, items_with_text
 
 
 @dataclass
@@ -29,13 +17,6 @@ class Strategy:
     @property
     def strategy_info(self):
         return f"{self.name}_{self.chunk_size}_{self.chunk_overlap}"
-
-
-def connect_chunks(db_path: Optional[str] = None) -> sqlite3.Connection:
-    conn = get_connection(db_path)
-    conn.execute(SCHEMA)
-    conn.commit()
-    return conn
 
 
 def load_document(data: str, item_id: str, url: str) -> Document:
@@ -64,27 +45,19 @@ def process_document(item_ids: list[str]):
     if not item_ids:
         return
 
-    placeholders = ",".join(["?"] * len(item_ids))
-    query = f"""
-        SELECT * FROM saved_items
-        WHERE id IN ({placeholders})
-          AND content_text IS NOT NULL
-          AND TRIM(content_text) != ''
-    """
-
     conn = connect_chunks()
-    rows = conn.execute(query, item_ids).fetchall()
+    rows = items_with_text(conn, item_ids)
     split_strategy = Strategy()
+    strategy_info = split_strategy.strategy_info
+    chunk_rows = []
     for row in rows:
         document = load_document(row["content_text"], row["id"], row["url"])
-        strategy_info = split_strategy.strategy_info
         split_docs = split_documents_with_strategy([document], strategy=split_strategy)
         text_sha = hashlib.sha256(row["content_text"].encode()).hexdigest()
         for index, doc in enumerate(split_docs):
             doc_id = get_document_id(row["id"], strategy_info, index, text_sha)
-            conn.execute("INSERT OR IGNORE INTO chunks (id, item_id, content_text, chunk_index, strategy) VALUES (?, "
-                         "?, ?, ?, ?)", (doc_id, row["id"], doc.page_content, index, strategy_info))
-    conn.commit()
+            chunk_rows.append((doc_id, row["id"], doc.page_content, index, strategy_info))
+    insert_chunks(conn, chunk_rows)
     conn.close()
 
 
@@ -93,7 +66,7 @@ if __name__ == '__main__':
     chunk_rows = conn.execute("SELECT id FROM saved_items WHERE content_text IS NOT NULL").fetchall()
     item_ids = [row["id"] for row in chunk_rows]
     process_document(item_ids)
-    rows = conn.execute("SELECT item_id, COUNT(*) FROM chunks GROUP BY item_id;").fetchall()
+    rows = count_by_item(conn)
     for row, count in rows:
         print(f"{row}: {count}")
     conn.close()
