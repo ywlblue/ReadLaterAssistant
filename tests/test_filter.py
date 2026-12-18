@@ -1,7 +1,7 @@
 import chromadb
 import pytest
 
-from readlater.index import retrieve
+from readlater.retrieval.index import retrieve
 
 client = chromadb.EphemeralClient()
 

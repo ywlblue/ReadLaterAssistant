@@ -1,9 +1,9 @@
 from pydantic import BaseModel, ValidationError
 
-from readlater.embeddings import embed_texts
-from readlater.index import retrieve
-from readlater.model import get_response, LLMTimeOutException
-from readlater.prompts import query_prompt
+from readlater.retrieval.embeddings import embed_texts
+from readlater.retrieval.index import retrieve
+from readlater.llm.model import get_response, LLMTimeOutException
+from readlater.llm.prompts import query_prompt
 
 # 10/26: answerable top1 max 0.544, no-evidence min 0.585 (n=15). Re-check after 20-q baseline.
 MAX_DISTANCE = 0.6
@@ -99,7 +99,7 @@ def answer(query, collection, k=5, embed=embed_texts, call_model=get_response, m
 
 
 if __name__ == '__main__':
-    from readlater.chroma_config import setup_chroma
+    from readlater.retrieval.chroma_config import setup_chroma
     clt = setup_chroma()
     llm_answer = answer("What is the difference between TCP and UDP?", clt)
     print(llm_answer)

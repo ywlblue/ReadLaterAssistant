@@ -4,13 +4,13 @@ from pathlib import Path
 import chromadb
 from chromadb.api.models.Collection import Collection
 
-from readlater.chunks import Strategy
-from readlater.embeddings import embed_texts, EMBEDDING_MODEL
+from readlater.ingest.chunks import Strategy
+from readlater.retrieval.embeddings import embed_texts, EMBEDDING_MODEL
 from readlater.store.chunks import iter_chunks_for_index
 from readlater.store.items import connect
 
 COLLECTION_NAME = f"chunks_{Strategy().strategy_info}_{EMBEDDING_MODEL}"
-CHROMA_PATH = Path(__file__).resolve().parent.parent / "data" / "chroma"
+CHROMA_PATH = Path(__file__).resolve().parents[2] / "data" / "chroma"
 
 
 def set_up_chroma():

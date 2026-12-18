@@ -1,6 +1,6 @@
 # Chunking
 
-Code: `readlater/chunks.py`. Table: `chunks`. No embeddings here; Friday's index reads chunks from this table.
+Code: `readlater/ingest/chunks.py` (SQL in `readlater/store/chunks.py` since 12/18). Table: `chunks`. No embeddings here; Friday's index reads chunks from this table.
 
 ## Strategy
 

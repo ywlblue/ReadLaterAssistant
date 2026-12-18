@@ -28,6 +28,22 @@ Milestone notes and test evidence: [docs/milestones/M0.md](docs/milestones/M0.md
 
 Offline tests: `pytest` (no network, no API key needed).
 
+## Code layout
+
+```
+readlater/
+  api.py, bot.py, routing.py   entry points (FastAPI app, Telegram bot, command routing)
+  review.py, schemas.py        review rules + LLM reason; Pydantic models
+  store/      SQL only: db connection, one module per table, schema.init_db() creates all tables
+  ingest/     fetch, URL rules, save flow + snapshots, chunking
+  llm/        model client, prompts, digest
+  retrieval/  embeddings, Chroma index, search_saved/list_saves, grounded Ask
+  evals/      evaluation runners (python -m readlater.evals...)
+  scripts/    one-off batch jobs (python -m readlater.scripts...)
+```
+
+Rule: only `store/` runs SQL, and `store/` imports nothing from the other packages.
+
 ## Flow
 ![Architecture](docs/architecture.png)
 

@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from openai import NOT_GIVEN
 
-from readlater import model
+from readlater.llm import model
 
 
 def call_and_capture(monkeypatch) -> dict:

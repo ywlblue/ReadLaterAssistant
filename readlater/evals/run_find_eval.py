@@ -14,8 +14,8 @@ from pathlib import Path
 
 import chromadb
 
-from readlater.embeddings import embed_texts
-from readlater.index import COLLECTION_NAME, retrieve
+from readlater.retrieval.embeddings import embed_texts
+from readlater.retrieval.index import COLLECTION_NAME, retrieve
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 QUERIES_PATH = ROOT / "eval" / "find_queries.jsonl"

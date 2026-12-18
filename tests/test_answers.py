@@ -3,7 +3,7 @@ import json
 import chromadb
 import pytest
 
-from readlater.answers import answer
+from readlater.retrieval.answers import answer
 
 client = chromadb.EphemeralClient()
 

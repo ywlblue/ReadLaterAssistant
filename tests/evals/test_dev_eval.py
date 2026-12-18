@@ -3,7 +3,7 @@ import math
 import chromadb
 import pytest
 
-from readlater.index import retrieve
+from readlater.retrieval.index import retrieve
 import sqlite3
 
 from readlater.evals.run_dev_eval import (check_frozen, dense_abstain, evaluate_one, filter_violations, queries_path,

@@ -3,8 +3,8 @@ import logging
 import sqlite3
 from datetime import datetime, timedelta
 
-from readlater.model import get_response
-from readlater.prompts import recommendation_prompt
+from readlater.llm.model import get_response
+from readlater.llm.prompts import recommendation_prompt
 from readlater.schemas import SavedItemDigest
 from readlater.store.reviews import list_review_candidates
 

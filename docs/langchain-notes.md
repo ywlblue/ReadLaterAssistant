@@ -1,4 +1,4 @@
-Python Version: readlater/digest.py + readlater/prompts.py
+Python Version: readlater/llm/digest.py + readlater/llm/prompts.py
 
 LangChain Version: readlater/scripts/digest_langchain.py
 

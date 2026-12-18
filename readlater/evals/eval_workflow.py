@@ -81,7 +81,7 @@ os.environ.setdefault("OPENAI_API_KEY", "offline")
 
 import chromadb  # noqa: E402
 
-from readlater import chroma_config  # noqa: E402
+from readlater.retrieval import chroma_config  # noqa: E402
 
 # api.py builds its Chroma collection at import time. Swap it before importing api,
 # so the runner never opens the real index (and works on a clean checkout).
@@ -96,17 +96,17 @@ chroma_config.setup_chroma = _new_collection
 
 from readlater import api  # noqa: E402
 from readlater import bot  # noqa: E402
-from readlater import db  # noqa: E402
-from readlater.answers import answer as real_answer  # noqa: E402
-from readlater.digest import digest as real_digest  # noqa: E402
+from readlater.store import db  # noqa: E402
+from readlater.retrieval.answers import answer as real_answer  # noqa: E402
+from readlater.llm.digest import digest as real_digest  # noqa: E402
 from readlater.store.events import connect_events  # noqa: E402
-from readlater.fetch import FetchResult  # noqa: E402
-from readlater.model import LLMTimeOutException  # noqa: E402
+from readlater.ingest.fetch import FetchResult  # noqa: E402
+from readlater.llm.model import LLMTimeOutException  # noqa: E402
 from readlater.review import review_reason as real_review_reason  # noqa: E402
 from readlater.store.reviews import connect_review  # noqa: E402
 from readlater.schemas import SavedItemDigest  # noqa: E402
 from readlater.store.items import connect  # noqa: E402
-from readlater.tools import search_saved as real_search_saved  # noqa: E402
+from readlater.retrieval.tools import search_saved as real_search_saved  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Fakes

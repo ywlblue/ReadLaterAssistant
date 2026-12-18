@@ -1,8 +1,8 @@
 import re
 import sqlite3
 
-from readlater.chunks import Strategy
-from readlater.db import get_connection
+from readlater.ingest.chunks import Strategy
+from readlater.store.db import get_connection
 
 
 def create_fts(conn: sqlite3.Connection):

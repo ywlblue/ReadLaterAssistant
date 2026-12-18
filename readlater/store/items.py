@@ -2,7 +2,7 @@
 import sqlite3
 from typing import Optional
 
-from readlater.db import get_connection
+from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS saved_items (

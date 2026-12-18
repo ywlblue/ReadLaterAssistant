@@ -1,6 +1,6 @@
 import pytest
 
-from readlater import db
+from readlater.store import db
 
 
 @pytest.fixture(autouse=True)

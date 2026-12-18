@@ -5,10 +5,10 @@ from pathlib import Path
 
 import chromadb
 
-from readlater.answers import answer, MAX_DISTANCE
-from readlater.embeddings import embed_texts
-from readlater.index import COLLECTION_NAME
-from readlater.model import get_response
+from readlater.retrieval.answers import answer, MAX_DISTANCE
+from readlater.retrieval.embeddings import embed_texts
+from readlater.retrieval.index import COLLECTION_NAME
+from readlater.llm.model import get_response
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 QUERIES_PATH = ROOT / "eval" / "baseline.jsonl"

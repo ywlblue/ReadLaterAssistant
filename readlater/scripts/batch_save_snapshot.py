@@ -4,9 +4,9 @@ import sqlite3
 
 import requests
 
-from readlater.fetch import download
+from readlater.ingest.fetch import download
 from readlater.logging_config import setup_logging
-from readlater.storage import save_snapshot
+from readlater.ingest.save import save_snapshot
 from readlater.store.items import connect
 
 logger = logging.getLogger(__name__)

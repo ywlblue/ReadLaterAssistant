@@ -2,7 +2,7 @@
 import sqlite3
 from datetime import datetime
 
-from readlater.db import get_connection
+from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS item_opens (

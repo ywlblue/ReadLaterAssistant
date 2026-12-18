@@ -1,7 +1,7 @@
 import pytest
 
-from readlater.digest import digest
-from readlater.model import LLMTimeOutException
+from readlater.llm.digest import digest
+from readlater.llm.model import LLMTimeOutException
 from readlater.schemas import DigestParseError
 
 

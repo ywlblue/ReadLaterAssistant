@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from readlater.evals import run_ask_audit
-from readlater.answers import Answer, Source
+from readlater.retrieval.answers import Answer, Source
 
 
 def test_audit_one_counts_tokens_and_gold(monkeypatch):

@@ -5,7 +5,7 @@ import chromadb
 import pytest
 
 from readlater.store.items import connect
-from readlater.tools import search_saved, list_saves
+from readlater.retrieval.tools import search_saved, list_saves
 
 client = chromadb.EphemeralClient()
 NEAR, MID, FAR = [1.0, 0, 0], [1.0, 1.0, 0], [0.3, 1.0, 0]

@@ -1,8 +1,8 @@
 import pytest
 
-from readlater.storage import save_item, save_snapshot
+from readlater.ingest.save import save_item, save_snapshot
 from readlater.store.items import connect, count_items
-from readlater.urls import InvalidUrlError
+from readlater.ingest.urls import InvalidUrlError
 
 
 def test_same_url_twice_gives_same_id_and_one_row(tmp_path):

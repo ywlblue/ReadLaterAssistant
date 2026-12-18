@@ -26,11 +26,11 @@ from pathlib import Path
 
 import chromadb
 
-from readlater.answers import MAX_DISTANCE
+from readlater.retrieval.answers import MAX_DISTANCE
 from readlater.evals.build_fts import fts_chunk_count, lexical_search
-from readlater.db import get_connection
+from readlater.store.db import get_connection
 from readlater.evals.hybrid_search import make_hybrid_search, RRF_K
-from readlater.index import COLLECTION_NAME, make_dense_search
+from readlater.retrieval.index import COLLECTION_NAME, make_dense_search
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 QUERIES_PATH = ROOT / "eval" / "dev.jsonl"

@@ -1,8 +1,8 @@
 from typing import Any
 
 from readlater.evals.build_fts import lexical_search
-from readlater.embeddings import embed_texts
-from readlater.index import make_dense_search
+from readlater.retrieval.embeddings import embed_texts
+from readlater.retrieval.index import make_dense_search
 
 RRF_K = 60
 

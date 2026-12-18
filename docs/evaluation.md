@@ -150,7 +150,7 @@ No-evidence fixtures (`eval/no_evidence.jsonl`, 5 cases): 4/5 refused, was 5/5 o
 Notes:
 - One run per model. Latency is about 2x slower but far below the 25 s timeout.
 - Prices: $0.10 / $0.50 per 1M tokens (input / output), from pricing write-ups, not checked on my bill yet.
-- Settings: `OPENAI_MODEL=gpt-6-luna`, `OPENAI_REASONING_EFFORT=none` in `.env` (`readlater/model.py`).
+- Settings: `OPENAI_MODEL=gpt-6-luna`, `OPENAI_REASONING_EFFORT=none` in `.env` (`readlater/llm/model.py`).
   `low` was not tried.
 - Run on the code of this commit (parent `c0ef72b`). Embedding model unchanged, so the Find results above still hold.
 - Digests saved before 11/16 were written by gpt-4o and were not regenerated.

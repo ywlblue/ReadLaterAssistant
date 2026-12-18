@@ -3,11 +3,11 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from readlater.fetch import FetchResult
+from readlater.ingest.fetch import FetchResult
 from readlater.review import select_review, review_reason
 from readlater.store.reviews import connect_review, record_review, record_opened
 from readlater.schemas import SavedItemDigest
-from readlater.storage import save_item, record_digest, record_fetch
+from readlater.ingest.save import save_item, record_digest, record_fetch
 from readlater.store.items import connect
 
 

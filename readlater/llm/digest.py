@@ -2,8 +2,8 @@ import logging
 import sys
 
 from readlater.logging_config import setup_logging
-from readlater.model import get_response, LLMTimeOutException
-from readlater.prompts import digest_prompt
+from readlater.llm.model import get_response, LLMTimeOutException
+from readlater.llm.prompts import digest_prompt
 from readlater.schemas import parse_digest, DigestParseError, SavedItemDigest
 
 logger = logging.getLogger(__name__)

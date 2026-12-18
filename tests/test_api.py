@@ -5,11 +5,11 @@ import pytest
 from starlette.testclient import TestClient
 
 from readlater import api
-from readlater.fetch import FetchResult
+from readlater.ingest.fetch import FetchResult
 from readlater.schemas import DigestParseError, SavedItemDigest
 from readlater.store.events import connect_events
 from readlater.store.reviews import connect_review
-from readlater.storage import save_item, record_digest
+from readlater.ingest.save import save_item, record_digest
 from readlater.store.items import connect
 
 

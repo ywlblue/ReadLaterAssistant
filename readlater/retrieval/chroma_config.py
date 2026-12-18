@@ -2,9 +2,9 @@ from pathlib import Path
 
 import chromadb
 
-from readlater.index import CHROMA_PATH, COLLECTION_NAME
+from readlater.retrieval.index import CHROMA_PATH, COLLECTION_NAME
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 QUERIES_PATH = ROOT / "eval" / "baseline.jsonl"
 
 

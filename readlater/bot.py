@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from readlater.api import SaveResponse, AskResponse, FindResponse, ReviewResponse
 from readlater.logging_config import setup_logging
 from readlater.routing import route, USAGE
-from readlater.tools import MAX_DISTANCE
+from readlater.retrieval.tools import MAX_DISTANCE
 
 load_dotenv()
 approved_from_id = os.environ["ACCEPT_BOT_FROM_ID"]

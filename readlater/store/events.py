@@ -4,7 +4,7 @@ import sqlite3
 from datetime import datetime, timezone
 from typing import Optional
 
-from readlater.db import get_connection
+from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS request_events (

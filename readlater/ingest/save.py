@@ -4,12 +4,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from readlater.fetch import FetchResult
+from readlater.ingest.fetch import FetchResult
 from readlater.schemas import SavedItemDigest
 from readlater.store import items
-from readlater.urls import domain_of, make_item_id, normalize_url
+from readlater.ingest.urls import domain_of, make_item_id, normalize_url
 
-SNAPSHOT_PATH = Path(__file__).resolve().parent.parent / "data" / "snapshots"
+SNAPSHOT_PATH = Path(__file__).resolve().parents[2] / "data" / "snapshots"
 
 
 def save_item(conn: sqlite3.Connection, url: str, origin_type: str = 'LIVE'):

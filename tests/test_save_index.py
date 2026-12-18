@@ -7,9 +7,9 @@ import pytest
 from starlette.testclient import TestClient
 
 from readlater import api
-from readlater import chunks
-from readlater import index
-from readlater.fetch import FetchResult
+from readlater.ingest import chunks
+from readlater.retrieval import index
+from readlater.ingest.fetch import FetchResult
 from readlater.schemas import SavedItemDigest, DigestParseError
 from readlater.store.items import connect
 

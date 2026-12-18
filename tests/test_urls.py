@@ -1,6 +1,6 @@
 import pytest
 
-from readlater.urls import InvalidUrlError, make_item_id, normalize_url
+from readlater.ingest.urls import InvalidUrlError, make_item_id, normalize_url
 
 
 @pytest.mark.parametrize("raw", [

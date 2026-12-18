@@ -19,8 +19,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from readlater.answers import answer
-from readlater.model import get_response
+from readlater.retrieval.answers import answer
+from readlater.llm.model import get_response
 from readlater.evals.run_dev_eval import QUERIES_PATH, RESULTS_DIR, ROOT, check_frozen, load_queries, open_collection
 
 load_dotenv()

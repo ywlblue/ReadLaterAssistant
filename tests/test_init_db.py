@@ -1,4 +1,4 @@
-from readlater.db import get_connection
+from readlater.store.db import get_connection
 from readlater.store.schema import init_db
 
 
