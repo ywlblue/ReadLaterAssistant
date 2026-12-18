@@ -99,7 +99,7 @@ from readlater import bot  # noqa: E402
 from readlater import db  # noqa: E402
 from readlater.answers import answer as real_answer  # noqa: E402
 from readlater.digest import digest as real_digest  # noqa: E402
-from readlater.events import connect_events  # noqa: E402
+from readlater.store.events import connect_events  # noqa: E402
 from readlater.fetch import FetchResult  # noqa: E402
 from readlater.model import LLMTimeOutException  # noqa: E402
 from readlater.review import review_reason as real_review_reason  # noqa: E402

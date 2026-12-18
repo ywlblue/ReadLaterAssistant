@@ -1,3 +1,4 @@
+"""SQL for request_events (save/find/ask/review requests and manual feedback)."""
 import json
 import sqlite3
 from datetime import datetime, timezone
