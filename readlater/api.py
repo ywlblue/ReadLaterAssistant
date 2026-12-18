@@ -14,7 +14,7 @@ from readlater.chroma_config import setup_chroma
 from readlater.chunks import process_document
 from readlater.db import get_connection
 from readlater.digest import digest
-from readlater.events import record_ask, update_feedback, record_find, record_review_event
+from readlater.events import record_request, update_feedback
 from readlater.fetch import fetch_url
 from readlater.index import build_index
 from readlater.init_db import init_db
@@ -250,7 +250,9 @@ def ask(request: AskRequest) -> AskResponse:
     request_id = str(uuid.uuid4())
     conn = get_connection()
     try:
-        record_ask(conn, request_id, len(request.query), latency_ms, result)
+        source_ids = list(dict.fromkeys(src.item_id for src in result.sources))  # dedupe, keep order
+        record_request(conn, request_id, "ask", len(request.query), latency_ms,
+                       no_result=result.insufficient_evidence, top_item_ids=source_ids)
     finally:
         conn.close()
     logger.info(ASK_MESSAGE, {"request_id": request_id,
@@ -285,7 +287,8 @@ def find(request: FindRequest) -> FindResponse:
             raise HTTPException(status_code=503, detail="Search is not available right now.") from e
         latency_ms = (time.perf_counter() - start) * 1000
         request_id = str(uuid.uuid4())
-        record_find(conn, request_id, len(request.query), latency_ms, hits)
+        record_request(conn, request_id, "find", len(request.query), latency_ms,
+                       no_result=not hits, top_item_ids=[h.item_id for h in hits])
         logger.info(FIND_MESSAGE, {"request_id": request_id,
                                    "query_len": len(request.query),
                                    "latency_ms": latency_ms})
@@ -309,7 +312,8 @@ def review() -> ReviewResponse:
         ids = [p.item_id for p in picks]
         latency_ms = (time.perf_counter() - start) * 1000
         record_review(conn, request_id, ids, now)
-        record_review_event(conn, request_id, query_len=0, latency_ms=latency_ms, picks=ids)
+        record_request(conn, request_id, "review", 0, latency_ms,
+                       no_result=not ids, top_item_ids=ids)
         logger.info(REVIEW_MESSAGE, {"request_id": request_id,
                                      "picks": len(ids),
                                      "latency_ms": latency_ms})
