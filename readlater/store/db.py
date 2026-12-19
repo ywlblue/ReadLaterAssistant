@@ -5,7 +5,8 @@ from typing import Optional
 from dotenv import load_dotenv
 
 load_dotenv()
-DB_PATH = os.environ.get("READLATER_DB", "data/readlater.store.db")
+DEFAULT_DB_PATH = "data/readlater.db"
+DB_PATH = os.environ.get("READLATER_DB", DEFAULT_DB_PATH)
 
 
 # Open a new connection on every call. No caching: a sqlite3 connection must

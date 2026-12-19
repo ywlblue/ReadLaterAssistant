@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 MANIFEST = Path("eval/dataset-manifest.json")
-DB = "data/readlater.store.db"
+DB = "data/readlater.db"
 
 problems = []
 
