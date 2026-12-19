@@ -99,7 +99,7 @@ def answer(query, collection, k=5, embed=embed_texts, call_model=get_response, m
 
 
 if __name__ == '__main__':
-    from readlater.retrieval.chroma_config import setup_chroma
-    clt = setup_chroma()
+    from readlater.retrieval.chroma_config import open_collection
+    clt = open_collection()
     llm_answer = answer("What is the difference between TCP and UDP?", clt)
     print(llm_answer)

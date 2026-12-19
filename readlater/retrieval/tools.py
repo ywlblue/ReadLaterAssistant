@@ -77,8 +77,8 @@ def list_saves(connection: sqlite3.Connection, limit: int = 10,
 
 
 if __name__ == '__main__':
-    from readlater.retrieval.chroma_config import setup_chroma
-    clt = setup_chroma()
+    from readlater.retrieval.chroma_config import open_collection
+    clt = open_collection()
     conn = get_connection()
     # llm_answer = search_saved("python", clt, conn)
     # print(llm_answer)

@@ -24,19 +24,18 @@ import time
 from datetime import date
 from pathlib import Path
 
-import chromadb
 
 from readlater.retrieval.answers import MAX_DISTANCE
 from readlater.evals.build_fts import fts_chunk_count, lexical_search
 from readlater.store.db import get_connection
 from readlater.evals.hybrid_search import make_hybrid_search, RRF_K
-from readlater.retrieval.index import COLLECTION_NAME, make_dense_search
+from readlater.retrieval.chroma_config import COLLECTION_NAME, open_collection
+from readlater.retrieval.index import make_dense_search
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 QUERIES_PATH = ROOT / "eval" / "dev.jsonl"
 SPLIT_PATHS = {"dev": QUERIES_PATH, "test": ROOT / "eval" / "test.jsonl"}
 MANIFEST_PATH = ROOT / "eval" / "dataset-manifest.json"
-CHROMA_PATH = ROOT / "data" / "chroma"
 RESULTS_DIR = ROOT / "eval" / "results"
 
 TOP_ITEMS = 5  # score the first 5 distinct items
@@ -69,11 +68,6 @@ def git_commit() -> str:
     commit = run("git", "rev-parse", "--short", "HEAD") or "unknown"
     dirty = run("git", "status", "--porcelain", "--", ".", ":!eval/results")
     return commit + ("-dirty" if dirty else "")
-
-
-def open_collection():
-    client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-    return client.get_collection(COLLECTION_NAME)
 
 
 def top_unique_items(chunks: list[dict], n: int) -> list[str]:

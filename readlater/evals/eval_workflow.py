@@ -92,7 +92,7 @@ def _new_collection():
     return _chroma.create_collection(f"wf_{uuid.uuid4().hex}", metadata={"hnsw:space": "cosine"})
 
 
-chroma_config.setup_chroma = _new_collection
+chroma_config.open_collection = _new_collection
 
 from readlater import api  # noqa: E402
 from readlater import bot  # noqa: E402

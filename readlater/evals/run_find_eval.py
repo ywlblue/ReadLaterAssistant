@@ -12,28 +12,19 @@ import json
 from datetime import date
 from pathlib import Path
 
-import chromadb
 
 from readlater.retrieval.embeddings import embed_texts
-from readlater.retrieval.index import COLLECTION_NAME, retrieve
+from readlater.retrieval.chroma_config import COLLECTION_NAME, open_collection
+from readlater.retrieval.index import retrieve
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 QUERIES_PATH = ROOT / "eval" / "find_queries.jsonl"
-CHROMA_PATH = ROOT / "data" / "chroma"
 RESULTS_DIR = ROOT / "eval" / "results"
 
 
 def load_queries(path: Path = QUERIES_PATH) -> list[dict]:
     with path.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
-
-
-def open_collection():
-    # Not set_up_chroma(): its path is relative, and get_or_create would silently
-    # make an empty collection when run from the wrong folder.
-    # get_collection raises if the index is missing, so we fail loudly instead.
-    client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-    return client.get_collection(COLLECTION_NAME)
 
 
 def unique_item_ids(chunks: list[dict]) -> list[str]:

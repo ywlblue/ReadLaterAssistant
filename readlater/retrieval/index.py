@@ -1,26 +1,10 @@
 import sqlite3
-from pathlib import Path
 
-import chromadb
 from chromadb.api.models.Collection import Collection
 
-from readlater.ingest.chunks import Strategy
-from readlater.retrieval.embeddings import embed_texts, EMBEDDING_MODEL
+from readlater.retrieval.embeddings import embed_texts
 from readlater.store.chunks import iter_chunks_for_index
 from readlater.store.schema import open_db
-
-COLLECTION_NAME = f"chunks_{Strategy().strategy_info}_{EMBEDDING_MODEL}"
-CHROMA_PATH = Path(__file__).resolve().parents[2] / "data" / "chroma"
-
-
-def set_up_chroma():
-    """Get or create the collection (for building the index). Readers use chroma_config.setup_chroma()."""
-    client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-    return client.get_or_create_collection(
-        name=COLLECTION_NAME,
-        metadata={"hnsw:space": "cosine"},
-    )
-
 
 def build_index(collection: Collection, conn: sqlite3.Connection, embed=embed_texts, item_id: str = None):
     for chunks in iter_chunks_for_index(conn, item_id=item_id):
@@ -114,7 +98,8 @@ def make_dense_search(collection, embed=embed_texts):
 
 if __name__ == '__main__':
     conn = open_db()
-    clt = set_up_chroma()
+    from readlater.retrieval.chroma_config import open_or_create_collection
+    clt = open_or_create_collection()
     count = build_index(clt, conn)
     print(f"Result: {count}")
     conn.close()

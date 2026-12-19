@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from readlater.retrieval.answers import answer, Answer, Source
-from readlater.retrieval.chroma_config import setup_chroma
+from readlater.retrieval.chroma_config import open_collection
 from readlater.ingest.chunks import process_document
 from readlater.store.db import get_connection
 from readlater.llm.digest import digest
@@ -30,7 +30,7 @@ from readlater.ingest.urls import InvalidUrlError
 setup_logging()
 logger = logging.getLogger(__name__)
 
-chroma_collection = setup_chroma()
+chroma_collection = open_collection()
 
 
 @asynccontextmanager
