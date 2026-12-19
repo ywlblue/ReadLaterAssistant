@@ -5,7 +5,6 @@ from datetime import datetime
 from chromadb.api.models.Collection import Collection
 from pydantic import BaseModel
 
-from readlater.store.db import get_connection
 from readlater.retrieval.embeddings import embed_texts
 from readlater.retrieval.index import retrieve
 from readlater.store import items as items_store
@@ -74,14 +73,3 @@ def list_saves(connection: sqlite3.Connection, limit: int = 10,
         results.append(SavedItemSummary(item_id=item["id"], title=item["title"],
                                         url=item["url"], saved_at=item["saved_at"]))
     return results
-
-
-if __name__ == '__main__':
-    from readlater.retrieval.chroma_config import open_collection
-    clt = open_collection()
-    conn = get_connection()
-    # llm_answer = search_saved("python", clt, conn)
-    # print(llm_answer)
-
-    items = list_saves(conn, domain="docs.python.org")
-    print(items)

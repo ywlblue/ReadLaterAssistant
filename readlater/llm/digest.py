@@ -1,7 +1,5 @@
 import logging
-import sys
 
-from readlater.logging_config import setup_logging
 from readlater.llm.model import get_response, LLMTimeOutException
 from readlater.llm.prompts import digest_prompt
 from readlater.schemas import parse_digest, DigestParseError, SavedItemDigest
@@ -33,15 +31,3 @@ def digest(input_article: str, call_model=get_response) -> SavedItemDigest:
             logging.ERROR,
             f"DIGEST FAILED ({parsing_err.reason}): {parsing_err.detail}")
         raise
-
-
-if __name__ == '__main__':
-    setup_logging()
-    article = sys.stdin.read()
-    print("=== ARTICLE ===")
-    print(article)
-    print("=== DIGEST ===")
-    result = digest(article)
-    print(f"Summary: {result.summary}")
-    print(f"Tags: {result.tags}")
-    print(f"Content Type: {result.content_type}")

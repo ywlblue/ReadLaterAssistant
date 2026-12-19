@@ -4,7 +4,6 @@ from chromadb.api.models.Collection import Collection
 
 from readlater.retrieval.embeddings import embed_texts
 from readlater.store.chunks import iter_chunks_for_index
-from readlater.store.schema import open_db
 
 def build_index(collection: Collection, conn: sqlite3.Connection, embed=embed_texts, item_id: str = None):
     for chunks in iter_chunks_for_index(conn, item_id=item_id):
@@ -94,19 +93,3 @@ def make_dense_search(collection, embed=embed_texts):
         return retrieve(query, collection, k, embed=embed, **filters)
 
     return search
-
-
-if __name__ == '__main__':
-    conn = open_db()
-    from readlater.retrieval.chroma_config import open_or_create_collection
-    clt = open_or_create_collection()
-    count = build_index(clt, conn)
-    print(f"Result: {count}")
-    conn.close()
-    print("============TEST DOMAIN===============")
-    data = retrieve("dynamic programming", clt, 5, domain="www.geeksforgeeks.org")
-    print(data)
-    print("\n\n\n")
-    print("============TEST DATE===============")
-    data = retrieve("dynamic programming", clt, 5, since=20261012, until=20261015)
-    print(data)

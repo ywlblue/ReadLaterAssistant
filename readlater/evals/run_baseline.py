@@ -6,7 +6,7 @@ from pathlib import Path
 
 from readlater.retrieval.answers import answer, MAX_DISTANCE
 from readlater.retrieval.embeddings import embed_texts
-from readlater.retrieval.chroma_config import COLLECTION_NAME, open_collection
+from readlater.retrieval.chroma_config import open_collection
 from readlater.llm.model import get_response
 
 ROOT = Path(__file__).resolve().parent.parent.parent

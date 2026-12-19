@@ -18,8 +18,3 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
         max_retries=EMBEDDING_MAX_RETRIES,
     )
     return embedding.embed_documents(texts)
-
-
-if __name__ == '__main__':
-    vectors = embed_texts(["hello", "JPA transaction", "Chroma where filter"])
-    print(len(vectors), len(vectors[0]))

@@ -10,7 +10,6 @@ import json
 import re
 import sqlite3
 from collections import Counter
-from pathlib import Path
 
 from readlater.store.db import DB_PATH, ROOT
 
