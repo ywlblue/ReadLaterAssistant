@@ -1,11 +1,15 @@
 import os
 import sqlite3
+from pathlib import Path
 from typing import Optional
 
 from dotenv import load_dotenv
 
 load_dotenv()
-DEFAULT_DB_PATH = "data/readlater.db"
+# Absolute, so the app finds the same DB whatever folder it is started from.
+# READLATER_DB (if set) wins; a relative READLATER_DB is relative to the current folder.
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = str(ROOT / "data" / "readlater.db")
 DB_PATH = os.environ.get("READLATER_DB", DEFAULT_DB_PATH)
 
 

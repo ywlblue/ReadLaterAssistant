@@ -12,8 +12,10 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-MANIFEST = Path("eval/dataset-manifest.json")
-DB = "data/readlater.db"
+from readlater.store.db import DB_PATH, ROOT
+
+MANIFEST = ROOT / "eval" / "dataset-manifest.json"
+DB = DB_PATH
 
 problems = []
 
@@ -32,7 +34,7 @@ def no_space(text):
 
 
 def audit_split(name, info, conn):
-    path = Path(info["file"])
+    path = ROOT / info["file"]
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
     check(sha == info["sha256"], f"{name}: sha256 changed, file was edited after freeze")
 
