@@ -7,7 +7,7 @@ from chromadb.api.models.Collection import Collection
 from readlater.ingest.chunks import Strategy
 from readlater.retrieval.embeddings import embed_texts, EMBEDDING_MODEL
 from readlater.store.chunks import iter_chunks_for_index
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 
 COLLECTION_NAME = f"chunks_{Strategy().strategy_info}_{EMBEDDING_MODEL}"
 CHROMA_PATH = Path(__file__).resolve().parents[2] / "data" / "chroma"
@@ -113,7 +113,7 @@ def make_dense_search(collection, embed=embed_texts):
 
 
 if __name__ == '__main__':
-    conn = connect()
+    conn = open_db()
     clt = set_up_chroma()
     count = build_index(clt, conn)
     print(f"Result: {count}")

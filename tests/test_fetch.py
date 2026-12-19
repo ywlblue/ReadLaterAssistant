@@ -5,7 +5,7 @@ import requests
 
 from readlater.ingest.fetch import MAX_BYTES, Page, fetch_url
 from readlater.ingest.save import record_fetch, save_item
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -53,12 +53,12 @@ def test_valid_page_keeps_article_text_and_drops_noise():
 
 def test_fetched_text_survives_reopening_the_database(tmp_path):
     path = str(tmp_path / "test.db")
-    conn = connect(path)
+    conn = open_db(path)
     item, _ = save_item(conn, "https://a.com/post")
     record_fetch(conn, item["id"], fetch_url(item["url"], download_page=fake_page(200, "valid.html")))
     conn.close()
 
-    again, created = save_item(connect(path), "https://a.com/post")
+    again, created = save_item(open_db(path), "https://a.com/post")
     assert created is False
     assert again["status"] == "fetched"
     assert again["title"] == "How SQLite Stores Rows"
@@ -66,7 +66,7 @@ def test_fetched_text_survives_reopening_the_database(tmp_path):
 
 
 def test_failed_fetch_is_recorded_and_stays_visible(tmp_path):
-    conn = connect(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     item, _ = save_item(conn, "https://a.com/gone")
     row = record_fetch(conn, item["id"], fetch_url(item["url"], download_page=fake_page(404, "not_found.html")))
     assert row["status"] == "fetch_failed"

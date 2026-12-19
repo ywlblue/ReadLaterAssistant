@@ -5,10 +5,10 @@ import pytest
 
 from readlater.ingest.fetch import FetchResult
 from readlater.review import select_review, review_reason
-from readlater.store.reviews import connect_review, record_review, record_opened
+from readlater.store.reviews import record_review, record_opened
 from readlater.schemas import SavedItemDigest
 from readlater.ingest.save import save_item, record_digest, record_fetch
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 
 
 def fake_call_model_valid(instructions, query):
@@ -24,15 +24,13 @@ def fake_call_model_empty_response(instructions, query):
 
 
 def test_select_review_with_empty_db(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     result = select_review(conn, datetime.now())
     assert result == []
 
 
 def test_select_review_not_return_opened_items(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     item, _ = save_item(conn, "https://abc.com/opened")
     record_opened(conn, item["id"], datetime.now(timezone.utc))
     item = record_digest(conn, item["id"], None, None)
@@ -44,8 +42,7 @@ def test_select_review_not_return_opened_items(tmp_path):
 
 
 def test_select_review_not_return_digested_failed(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     item_1, _ = save_item(conn, "https://abc.com/x")
     item_2, _ = save_item(conn, "https://cdf.com/y")
     item_1 = record_digest(conn, item_1["id"], None, "Some errors occurred")
@@ -60,8 +57,7 @@ def test_select_review_not_return_digested_failed(tmp_path):
 
 
 def test_select_review_not_return_fetched(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     item_1, _ = save_item(conn, "https://abc.com/x")
     item_2, _ = save_item(conn, "https://cdf.com/y")
     item_1 = record_digest(conn, item_1["id"], None, None)
@@ -77,8 +73,7 @@ def test_select_review_not_return_fetched(tmp_path):
 
 
 def test_select_review_with_pool_size(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
 
     oldest_item_1, _ = save_item(conn, "https://old1.com")
     oldest_item_1 = record_digest(conn, oldest_item_1["id"], None, None)
@@ -102,8 +97,7 @@ def test_select_review_with_pool_size(tmp_path):
 
 
 def test_select_review_with_day_restriction(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
 
     item_1, _ = save_item(conn, f"https://test1.com/abc")
     record_digest(conn, item_1["id"], None, None)
@@ -122,8 +116,7 @@ def test_select_review_with_day_restriction(tmp_path):
 
 def test_select_review_conn_reset_diff_result(tmp_path):
     db_path = str(tmp_path / "test.db")
-    connect(db_path)
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
 
     for i in range(6):
         identifier = uuid.uuid4()
@@ -139,7 +132,7 @@ def test_select_review_conn_reset_diff_result(tmp_path):
 
     conn.close()
 
-    conn = connect_review(db_path)
+    conn = open_db(db_path)
     again = select_review(conn, now)
     assert len(again) == 3
 
@@ -147,8 +140,7 @@ def test_select_review_conn_reset_diff_result(tmp_path):
 
 
 def test_select_review_call_twice_same_result(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
 
     for i in range(6):
         identifier = uuid.uuid4()
@@ -166,15 +158,13 @@ def test_select_review_call_twice_same_result(tmp_path):
 
 
 def test_record_review_with_invalid_item_ids(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     with pytest.raises(TypeError):
         record_review(conn, "r", "abc", datetime.now(timezone.utc))
 
 
 def test_record_opened_non_exist_item_id(tmp_path):
-    connect(str(tmp_path / "test.db"))
-    conn = connect_review(str(tmp_path / "test.db"))
+    conn = open_db(str(tmp_path / "test.db"))
     with pytest.raises(ValueError):
         record_opened(conn, "123", datetime.now(timezone.utc))
 

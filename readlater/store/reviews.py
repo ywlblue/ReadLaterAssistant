@@ -2,7 +2,6 @@
 import sqlite3
 from datetime import datetime
 
-from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS item_opens (
@@ -18,11 +17,8 @@ CREATE TABLE IF NOT EXISTS review_recommendations (
 """
 
 
-def connect_review(db_path=None):
-    conn = get_connection(db_path)
+def create_table(conn: sqlite3.Connection):
     conn.executescript(SCHEMA)
-    conn.commit()
-    return conn
 
 
 def list_review_candidates(conn, pool_size: int, cooldown_cutoff: str, limit: int) -> list[sqlite3.Row]:

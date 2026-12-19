@@ -7,7 +7,7 @@ import requests
 from readlater.ingest.fetch import download
 from readlater.logging_config import setup_logging
 from readlater.ingest.save import save_snapshot
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,7 @@ def backfill_sha(conn: sqlite3.Connection):
 if __name__ == '__main__':
     setup_logging()
 
-    conn_storage = connect()
+    conn_storage = open_db()
     backfill_snapshot(conn_storage)
     backfill_sha(conn_storage)
     conn_storage.close()

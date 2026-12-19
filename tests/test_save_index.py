@@ -10,7 +10,7 @@ from readlater import api
 from readlater.retrieval import index
 from readlater.ingest.fetch import FetchResult
 from readlater.schemas import SavedItemDigest, DigestParseError
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 from readlater.store.schema import init_db
 
 URL = "https://example.com/henry-viii"
@@ -31,7 +31,7 @@ def ctx(monkeypatch, tmp_path):
 
     # api opens one connection per request and passes it to process_document
     init_db(db_path)
-    monkeypatch.setattr(api, "get_connection", lambda: connect(db_path))
+    monkeypatch.setattr(api, "get_connection", lambda: open_db(db_path))
 
     # In-memory Chroma, fresh collection per test
     collection = chromadb.EphemeralClient().get_or_create_collection(
@@ -67,7 +67,7 @@ def chroma_ids(collection, item_id):
 
 
 def sqlite_chunk_count(db_path, item_id):
-    conn = connect(db_path)
+    conn = open_db(db_path)
     return conn.execute("SELECT COUNT(*) FROM chunks WHERE item_id = ?", (item_id,)).fetchone()[0]
 
 
@@ -107,7 +107,7 @@ def test_embed_error_keeps_item_and_returns_warning(ctx):
     assert body.warning == "Indexing failed."
     assert ctx.collection.count() == 0
 
-    row = connect(ctx.db_path).execute(
+    row = open_db(ctx.db_path).execute(
         "SELECT content_text, status FROM saved_items WHERE id = ?", (body.item_id,)
     ).fetchone()
     assert row["content_text"] == TEXT                    # item is kept

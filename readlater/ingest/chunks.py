@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from readlater.store.chunks import connect_chunks, count_by_item, insert_chunks, items_with_text
+from readlater.store.chunks import count_by_item, insert_chunks, items_with_text
 from readlater.store.items import ids_with_text
+from readlater.store.schema import open_db
 
 
 @dataclass
@@ -63,7 +64,7 @@ def process_document(conn: sqlite3.Connection, item_ids: list[str]):
 
 
 if __name__ == '__main__':
-    conn = connect_chunks()
+    conn = open_db()
     process_document(conn, ids_with_text(conn))
     rows = count_by_item(conn)
     for row, count in rows:

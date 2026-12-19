@@ -2,9 +2,7 @@
 import json
 import sqlite3
 from datetime import datetime, timezone
-from typing import Optional
 
-from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS request_events (
@@ -27,12 +25,9 @@ def run_migration(conn):
         conn.execute("ALTER TABLE request_events ADD COLUMN kind TEXT NOT NULL DEFAULT 'ask'")
 
 
-def connect_events(db_path: Optional[str] = None) -> sqlite3.Connection:
-    conn = get_connection(db_path)
+def create_table(conn: sqlite3.Connection):
     conn.execute(SCHEMA)
     run_migration(conn)
-    conn.commit()
-    return conn
 
 
 def record_request(conn, request_id, kind, query_len, latency_ms,

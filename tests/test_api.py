@@ -7,10 +7,8 @@ from starlette.testclient import TestClient
 from readlater import api
 from readlater.ingest.fetch import FetchResult
 from readlater.schemas import DigestParseError, SavedItemDigest
-from readlater.store.events import connect_events
-from readlater.store.reviews import connect_review
+from readlater.store.schema import open_db
 from readlater.ingest.save import save_item, record_digest
-from readlater.store.items import connect
 
 
 def test_save_empty_url(monkeypatch, tmp_path):
@@ -219,7 +217,7 @@ def test_save_content(monkeypatch, tmp_path):
     )
 
     # Return lambda for connection instead of using pre-initialized connection
-    monkeypatch.setattr(api, "get_connection", lambda: connect(str(tmp_path / "test.db")))
+    monkeypatch.setattr(api, "get_connection", lambda: open_db(str(tmp_path / "test.db")))
     monkeypatch.setattr(api, "fetch_url", mock_fetch)
     monkeypatch.setattr(api, "save_snapshot", mock_save_snapshot)
     monkeypatch.setattr(api, "digest", mock_digest)
@@ -234,7 +232,7 @@ def test_save_content(monkeypatch, tmp_path):
     assert save_response.digest is None
 
     assert save_response.item_id is not None
-    saved_item = connect(str(tmp_path / "test.db")).execute("SELECT * FROM saved_items WHERE id = ?",
+    saved_item = open_db(str(tmp_path / "test.db")).execute("SELECT * FROM saved_items WHERE id = ?",
                                                             (save_response.item_id,)).fetchone()
     assert saved_item["content_text"] == "This is a text"
     assert saved_item["status"] == "digest_failed"
@@ -248,9 +246,7 @@ def review_context(monkeypatch, tmp_path):
     """Real SQLite in tmp_path, seeded with 2 digested items and 1 digest_failed item.
     The LLM is never called: api.review_reason is replaced by a fake."""
     db_path = str(tmp_path / "test.db")
-    connect(db_path)  # saved_items table
-    connect_events(db_path)  # request_events table (+ kind migration)
-    conn = connect_review(db_path)
+    conn = open_db(db_path)
 
     digest = SavedItemDigest(summary="A post about caching.",
                              tags=["cache", "backend", "scale"], content_type="article")
@@ -263,7 +259,7 @@ def review_context(monkeypatch, tmp_path):
     record_digest(conn, failed["id"], None, "schema_error")  # must never be picked
     conn.close()
 
-    monkeypatch.setattr(api, "get_connection", lambda: connect_review(db_path))
+    monkeypatch.setattr(api, "get_connection", lambda: open_db(db_path))
     monkeypatch.setattr(api, "review_reason", lambda row: f"fake reason for {row['id']}")
 
     with TestClient(api.app) as client:
@@ -280,7 +276,7 @@ def test_review_returns_digested_items(review_context):
     assert sorted(p["item_id"] for p in body["picks"]) == sorted(ctx.seeded)
     assert all(p["reason"] == f"fake reason for {p['item_id']}" for p in body["picks"])
 
-    conn = connect_review(ctx.db_path)
+    conn = open_db(ctx.db_path)
     history = conn.execute("SELECT item_id FROM review_recommendations WHERE request_id = ?",
                            (body["request_id"],)).fetchall()
     event = conn.execute("SELECT kind FROM request_events WHERE request_id = ?",
@@ -301,9 +297,7 @@ def test_review_second_call_respects_cooldown(review_context):
 
 def test_review_empty_db_returns_zero_picks(monkeypatch, tmp_path):
     db_path = str(tmp_path / "empty.db")
-    connect(db_path)
-    connect_events(db_path)
-    monkeypatch.setattr(api, "get_connection", lambda: connect_review(db_path))
+    monkeypatch.setattr(api, "get_connection", lambda: open_db(db_path))
 
     with TestClient(api.app) as client:
         response = client.post("/review")
@@ -311,7 +305,7 @@ def test_review_empty_db_returns_zero_picks(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert response.json()["picks"] == []
 
-    conn = connect_review(db_path)
+    conn = open_db(db_path)
     event = conn.execute("SELECT kind, insufficient_evidence FROM request_events").fetchone()
     conn.close()
     assert event["kind"] == "review"
@@ -320,10 +314,10 @@ def test_review_empty_db_returns_zero_picks(monkeypatch, tmp_path):
 
 def test_opened_with_valid_id(monkeypatch, tmp_path):
     db_path = str(tmp_path / "test.db")
-    conn = connect(db_path)
+    conn = open_db(db_path)
     row, _ = save_item(conn, "https://example.com/article")
     conn.close()
-    monkeypatch.setattr(api, "get_connection", lambda: connect_review(db_path))
+    monkeypatch.setattr(api, "get_connection", lambda: open_db(db_path))
 
     with TestClient(api.app) as client:
         response = client.post("/opened", json={"item_id": row["id"]})
@@ -334,10 +328,10 @@ def test_opened_with_valid_id(monkeypatch, tmp_path):
 
 def test_opened_with_invalid_id(monkeypatch, tmp_path):
     db_path = str(tmp_path / "test.db")
-    conn = connect(db_path)
+    conn = open_db(db_path)
     row, _ = save_item(conn, "https://example.com/article")
     conn.close()
-    monkeypatch.setattr(api, "get_connection", lambda: connect_review(db_path))
+    monkeypatch.setattr(api, "get_connection", lambda: open_db(db_path))
 
     with TestClient(api.app) as client:
         response = client.post("/opened", json={"item_id": "fake12345"})

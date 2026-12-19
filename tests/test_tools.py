@@ -4,7 +4,7 @@ import uuid
 import chromadb
 import pytest
 
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 from readlater.retrieval.tools import search_saved, list_saves
 
 client = chromadb.EphemeralClient()
@@ -17,7 +17,7 @@ def fake_embed(texts):
 
 @pytest.fixture
 def conn(tmp_path):
-    c = connect(str(tmp_path / "t.db"))
+    c = open_db(str(tmp_path / "t.db"))
     yield c
     c.close()
 

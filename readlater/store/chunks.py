@@ -2,7 +2,6 @@
 import sqlite3
 from typing import Iterator, Optional
 
-from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS chunks (
@@ -16,11 +15,8 @@ CREATE TABLE IF NOT EXISTS chunks (
 """
 
 
-def connect_chunks(db_path: Optional[str] = None) -> sqlite3.Connection:
-    conn = get_connection(db_path)
+def create_table(conn: sqlite3.Connection):
     conn.execute(SCHEMA)
-    conn.commit()
-    return conn
 
 
 def items_with_text(conn: sqlite3.Connection, item_ids: list[str]) -> list[sqlite3.Row]:

@@ -1,8 +1,8 @@
-from readlater.store.items import connect
+from readlater.store.schema import open_db
 
 
 def oneoff_backfill():
-    conn = connect()
+    conn = open_db()
     cursor = conn.execute("UPDATE saved_items "
                           "SET saved_at_origin = CASE "
                           "WHEN saved_at >= '2026-10-20T03' THEN 'IMPORT' "

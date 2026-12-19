@@ -2,7 +2,6 @@
 import sqlite3
 from typing import Optional
 
-from readlater.store.db import get_connection
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS saved_items (
@@ -32,12 +31,9 @@ def run_migration(conn: sqlite3.Connection):
             conn.execute(f"ALTER TABLE saved_items ADD COLUMN {col_name} {col_type};")
 
 
-def connect(db_path: Optional[str] = None) -> sqlite3.Connection:
-    conn = get_connection(db_path)
+def create_table(conn: sqlite3.Connection):
     conn.execute(SCHEMA)
     run_migration(conn)
-    conn.commit()
-    return conn
 
 
 def get_item(conn: sqlite3.Connection, item_id: str) -> Optional[sqlite3.Row]:

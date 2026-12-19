@@ -7,7 +7,7 @@ SAME path the Telegram bot uses:
 
 Nothing leaves the machine:
   - HTTP calls from the bot go to FastAPI's TestClient (no uvicorn needed)
-  - SQLite is a temp file per case (db.DB_PATH is patched, so every connect() uses it)
+  - SQLite is a temp file per case (db.DB_PATH is patched, so every open_db() uses it)
   - Chroma is an in-memory collection per case, with a fake embedding
   - the LLM is a fake chosen by the case ("fake_model")
   - page fetching is a fake chosen by the case ("pages")
@@ -99,13 +99,11 @@ from readlater import bot  # noqa: E402
 from readlater.store import db  # noqa: E402
 from readlater.retrieval.answers import answer as real_answer  # noqa: E402
 from readlater.llm.digest import digest as real_digest  # noqa: E402
-from readlater.store.events import connect_events  # noqa: E402
+from readlater.store.schema import open_db  # noqa: E402
 from readlater.ingest.fetch import FetchResult  # noqa: E402
 from readlater.llm.model import LLMTimeOutException  # noqa: E402
 from readlater.review import review_reason as real_review_reason  # noqa: E402
-from readlater.store.reviews import connect_review  # noqa: E402
 from readlater.schemas import SavedItemDigest  # noqa: E402
-from readlater.store.items import connect  # noqa: E402
 from readlater.retrieval.tools import search_saved as real_search_saved  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -180,9 +178,7 @@ def fake_fetch_factory(pages: dict):
 # Setup
 # ---------------------------------------------------------------------------
 def seed(setup: dict, now: datetime, collection) -> list[str]:
-    conn = connect()
-    connect_events().close()
-    connect_review().close()
+    conn = open_db()
     ids = []
     for i, it in enumerate(setup.get("items", [])):
         url = it.get("url", f"https://example{i}.com/item{i}")
@@ -242,7 +238,7 @@ def fill(text: str, ids: list[str], last_request_id: str | None) -> str:
 
 def check_db(expect: dict, ids: list[str]) -> list[str]:
     errors = []
-    conn = connect()
+    conn = open_db()
     for table in ("review_recommendations", "item_opens", "request_events", "saved_items"):
         if table in expect:
             n = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
