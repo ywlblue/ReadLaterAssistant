@@ -7,6 +7,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from readlater import api
+from readlater import save_flow
 from readlater.retrieval import index
 from readlater.ingest.fetch import FetchResult
 from readlater.schemas import SavedItemDigest, DigestParseError
@@ -43,7 +44,7 @@ def ctx(monkeypatch, tmp_path):
     embed = Mock(side_effect=fake_embed)
     real_build_index = index.build_index
     monkeypatch.setattr(
-        api, "build_index",
+        save_flow, "build_index",
         lambda coll, conn, item_id=None: real_build_index(coll, conn, embed=embed, item_id=item_id),
     )
 
@@ -51,9 +52,9 @@ def ctx(monkeypatch, tmp_path):
     digest = Mock(return_value=SavedItemDigest(
         summary="About Henry VIII.", tags=["history", "england", "tudor"], content_type="article",
     ))
-    monkeypatch.setattr(api, "fetch_url", fetch)
-    monkeypatch.setattr(api, "save_snapshot", Mock(return_value="snap.html"))
-    monkeypatch.setattr(api, "digest", digest)
+    monkeypatch.setattr(save_flow, "fetch_url", fetch)
+    monkeypatch.setattr(save_flow, "save_snapshot", Mock(return_value="snap.html"))
+    monkeypatch.setattr(save_flow, "digest", digest)
 
     with TestClient(api.app) as client:
         yield SimpleNamespace(

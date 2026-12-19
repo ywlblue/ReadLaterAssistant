@@ -5,6 +5,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from readlater import api
+from readlater import save_flow
 from readlater.ingest.fetch import FetchResult
 from readlater.schemas import DigestParseError, SavedItemDigest
 from readlater.store.schema import open_db
@@ -56,10 +57,10 @@ def save_context(monkeypatch):
     mock_record_digest = Mock(return_value=digested_item)
 
     monkeypatch.setattr(api, "get_connection", Mock(return_value=conn))
-    monkeypatch.setattr(api, "save_item", mock_save)
-    monkeypatch.setattr(api, "fetch_url", mock_fetch)
-    monkeypatch.setattr(api, "digest", mock_digest)
-    monkeypatch.setattr(api, "record_digest", mock_record_digest)
+    monkeypatch.setattr(save_flow, "save_item", mock_save)
+    monkeypatch.setattr(save_flow, "fetch_url", mock_fetch)
+    monkeypatch.setattr(save_flow, "digest", mock_digest)
+    monkeypatch.setattr(save_flow, "record_digest", mock_record_digest)
 
     with TestClient(api.app) as client:
         yield SimpleNamespace(
@@ -173,11 +174,11 @@ def test_save_llm_return_invalid_json(monkeypatch):
     mock_record_digest = Mock(return_value=failed_item)
 
     monkeypatch.setattr(api, "get_connection", Mock(return_value=conn))
-    monkeypatch.setattr(api, "save_item", mock_save)
-    monkeypatch.setattr(api, "fetch_url", mock_fetch)
-    monkeypatch.setattr(api, "save_snapshot", mock_save_snapshot)
-    monkeypatch.setattr(api, "digest", mock_digest)
-    monkeypatch.setattr(api, "record_digest", mock_record_digest)
+    monkeypatch.setattr(save_flow, "save_item", mock_save)
+    monkeypatch.setattr(save_flow, "fetch_url", mock_fetch)
+    monkeypatch.setattr(save_flow, "save_snapshot", mock_save_snapshot)
+    monkeypatch.setattr(save_flow, "digest", mock_digest)
+    monkeypatch.setattr(save_flow, "record_digest", mock_record_digest)
 
     with TestClient(api.app) as client:
         response = client.post(
@@ -218,9 +219,9 @@ def test_save_content(monkeypatch, tmp_path):
 
     # Return lambda for connection instead of using pre-initialized connection
     monkeypatch.setattr(api, "get_connection", lambda: open_db(str(tmp_path / "test.db")))
-    monkeypatch.setattr(api, "fetch_url", mock_fetch)
-    monkeypatch.setattr(api, "save_snapshot", mock_save_snapshot)
-    monkeypatch.setattr(api, "digest", mock_digest)
+    monkeypatch.setattr(save_flow, "fetch_url", mock_fetch)
+    monkeypatch.setattr(save_flow, "save_snapshot", mock_save_snapshot)
+    monkeypatch.setattr(save_flow, "digest", mock_digest)
 
     with TestClient(api.app) as client:
         response = client.post("/save", json={"url": "https://example.com/article", "origin_type": "IMPORT"})

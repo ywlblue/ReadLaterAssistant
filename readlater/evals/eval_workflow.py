@@ -95,6 +95,7 @@ def _new_collection():
 chroma_config.open_collection = _new_collection
 
 from readlater import api  # noqa: E402
+from readlater import save_flow  # noqa: E402
 from readlater import bot  # noqa: E402
 from readlater.store import db  # noqa: E402
 from readlater.retrieval.answers import answer as real_answer  # noqa: E402
@@ -283,13 +284,13 @@ def run_case(case: dict) -> dict:
         patches = [
             mock.patch.object(db, "DB_PATH", db_path),
             mock.patch.object(api, "chroma_collection", collection),
-            mock.patch.object(api, "fetch_url", fake_fetch_factory(case.get("setup", {}).get("pages", {}))),
-            mock.patch.object(api, "save_snapshot", lambda item_id, snap: f"{item_id}.html"),
+            mock.patch.object(save_flow, "fetch_url", fake_fetch_factory(case.get("setup", {}).get("pages", {}))),
+            mock.patch.object(save_flow, "save_snapshot", lambda item_id, snap: f"{item_id}.html"),
             # Indexing a new save needs real chunking/embedding; workflow cases test the chat flow, not indexing.
-            mock.patch.object(api, "process_document", lambda conn, ids: None),
-            mock.patch.object(api, "build_index", lambda *a, **k: None),
+            mock.patch.object(save_flow, "process_document", lambda conn, ids: None),
+            mock.patch.object(save_flow, "build_index", lambda *a, **k: None),
             # The model is bound as a default argument, so wrap each caller instead of patching model.get_response.
-            mock.patch.object(api, "digest", lambda text: real_digest(text, call_model=model)),
+            mock.patch.object(save_flow, "digest", lambda text: real_digest(text, call_model=model)),
             mock.patch.object(api, "review_reason", lambda row: real_review_reason(row, call_model=model)),
             mock.patch.object(api, "answer", lambda q, col, **kw: real_answer(q, col, embed=embed,
                                                                              call_model=model, **kw)),

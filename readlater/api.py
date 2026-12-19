@@ -11,19 +11,14 @@ from pydantic import BaseModel
 
 from readlater.retrieval.answers import answer, Answer, Source
 from readlater.retrieval.chroma_config import open_collection
-from readlater.ingest.chunks import process_document
 from readlater.store.db import get_connection
-from readlater.llm.digest import digest
 from readlater.store.events import record_request, update_feedback
-from readlater.ingest.fetch import fetch_url
-from readlater.retrieval.index import build_index
 from readlater.store.schema import init_db
 from readlater.logging_config import setup_logging
-from readlater.llm.model import LLMTimeOutException
 from readlater.review import select_review, review_reason
 from readlater.store.reviews import record_review, record_opened
-from readlater.schemas import SavedItemDigest, DigestParseError
-from readlater.ingest.save import save_item, record_fetch, record_digest, save_snapshot
+from readlater.schemas import SavedItemDigest
+from readlater.save_flow import save_flow
 from readlater.retrieval.tools import SearchHit, search_saved
 from readlater.ingest.urls import InvalidUrlError
 
@@ -146,45 +141,13 @@ def save_url(item: SaveRequest) -> SaveResponse:
         "error": None,
     }
     unexpected_error = None
-    index_warning = None
 
     conn = get_connection()
     try:
         if not item.url:
             raise HTTPException(status_code=400, detail="Missing URL")
-        saved_item, created = save_item(conn, item.url, item.origin_type.name)
-        result = saved_item
-
-        if not result["content_text"]:
-            fetch_result = fetch_url(result["url"])
-            snapshot_path = save_snapshot(result["id"], fetch_result.raw_html) if fetch_result.ok else None
-            result = record_fetch(
-                conn,
-                result["id"],
-                fetch_result,
-                snapshot_path
-            )
-            if created and result["content_text"]:
-                try:
-                    process_document(conn, [result["id"]])
-                    build_index(chroma_collection, conn, item_id=result["id"])
-                except Exception as e:
-                    logger.exception(str(e))
-                    index_warning = "Indexing failed."
-
-        if not result["digest_json"] and result["content_text"]:
-            err_msg = None
-            summary = None
-            try:
-                summary = digest(result["content_text"])
-            except LLMTimeOutException:
-                err_msg = "llm_timeout"
-            except DigestParseError as parsing_err:
-                err_msg = parsing_err.reason
-            except Exception as model_err:  # provider/API error: keep the item and its text, retry later
-                logger.exception("digest failed item_id=%s", result["id"])
-                err_msg = f"model_error: {type(model_err).__name__}"
-            result = record_digest(conn, result["id"], summary, err_msg)
+        outcome = save_flow(conn, item.url, item.origin_type.name, chroma_collection)
+        result = outcome.row
 
         log_data["item_status"] = result["status"]
         saved_item_digest = SavedItemDigest.model_validate_json(result["digest_json"]) \
@@ -196,7 +159,7 @@ def save_url(item: SaveRequest) -> SaveResponse:
             digest=saved_item_digest,
             status=result["status"],
             error=result["error"],
-            warning=index_warning,
+            warning=outcome.index_warning,
         )
         log_data["item_id"] = result["id"]
         log_data["error"] = result["error"]

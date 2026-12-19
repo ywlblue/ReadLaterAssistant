@@ -33,6 +33,7 @@ Offline tests: `pytest` (no network, no API key needed).
 ```
 readlater/
   api.py, bot.py, routing.py   entry points (FastAPI app, Telegram bot, command routing)
+  save_flow.py                 the /save flow: save -> fetch -> chunk + index -> digest
   review.py, schemas.py        review rules + LLM reason; Pydantic models
   store/      SQL only: db connection, one module per table, schema.init_db() creates all tables
   ingest/     fetch, URL rules, save flow + snapshots, chunking
