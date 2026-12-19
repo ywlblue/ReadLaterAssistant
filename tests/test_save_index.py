@@ -7,11 +7,11 @@ import pytest
 from starlette.testclient import TestClient
 
 from readlater import api
-from readlater.ingest import chunks
 from readlater.retrieval import index
 from readlater.ingest.fetch import FetchResult
 from readlater.schemas import SavedItemDigest, DigestParseError
 from readlater.store.items import connect
+from readlater.store.schema import init_db
 
 URL = "https://example.com/henry-viii"
 # Longer than chunk_size (1000) so it splits into several chunks
@@ -29,10 +29,9 @@ def fake_embed(texts):
 def ctx(monkeypatch, tmp_path):
     db_path = str(tmp_path / "test.db")
 
-    # Point api and process_document at the same temp DB
+    # api opens one connection per request and passes it to process_document
+    init_db(db_path)
     monkeypatch.setattr(api, "get_connection", lambda: connect(db_path))
-    real_connect_chunks = chunks.connect_chunks
-    monkeypatch.setattr(chunks, "connect_chunks", lambda db=None: real_connect_chunks(db_path))
 
     # In-memory Chroma, fresh collection per test
     collection = chromadb.EphemeralClient().get_or_create_collection(
@@ -69,7 +68,6 @@ def chroma_ids(collection, item_id):
 
 def sqlite_chunk_count(db_path, item_id):
     conn = connect(db_path)
-    chunks.connect_chunks()  # make sure the chunks table exists
     return conn.execute("SELECT COUNT(*) FROM chunks WHERE item_id = ?", (item_id,)).fetchone()[0]
 
 

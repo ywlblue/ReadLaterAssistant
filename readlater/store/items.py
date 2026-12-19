@@ -111,3 +111,8 @@ def list_items(conn: sqlite3.Connection, limit: int, domain: Optional[str] = Non
     query += " ORDER BY saved_at DESC LIMIT ?"
     params.append(limit)
     return conn.execute(query, params).fetchall()
+
+
+def ids_with_text(conn: sqlite3.Connection) -> list[str]:
+    rows = conn.execute("SELECT id FROM saved_items WHERE content_text IS NOT NULL").fetchall()
+    return [row["id"] for row in rows]

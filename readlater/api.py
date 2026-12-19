@@ -166,7 +166,7 @@ def save_url(item: SaveRequest) -> SaveResponse:
             )
             if created and result["content_text"]:
                 try:
-                    process_document([result["id"]])
+                    process_document(conn, [result["id"]])
                     build_index(chroma_collection, conn, item_id=result["id"])
                 except Exception as e:
                     logger.exception(str(e))

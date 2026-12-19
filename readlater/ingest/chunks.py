@@ -1,11 +1,13 @@
 """Chunking rules: split strategy, stable chunk ids. SQL lives in store/chunks.py."""
 import hashlib
+import sqlite3
 from dataclasses import dataclass
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from readlater.store.chunks import connect_chunks, count_by_item, insert_chunks, items_with_text
+from readlater.store.items import ids_with_text
 
 
 @dataclass
@@ -41,11 +43,11 @@ def get_document_id(item_id: str, strategy: str, chunk_index: int, text_sha: str
     return hashlib.sha256(context.encode()).hexdigest()
 
 
-def process_document(item_ids: list[str]):
+def process_document(conn: sqlite3.Connection, item_ids: list[str]):
+    """Split the given items into chunks and store them. The caller owns `conn` (open and close)."""
     if not item_ids:
         return
 
-    conn = connect_chunks()
     rows = items_with_text(conn, item_ids)
     split_strategy = Strategy()
     strategy_info = split_strategy.strategy_info
@@ -58,14 +60,11 @@ def process_document(item_ids: list[str]):
             doc_id = get_document_id(row["id"], strategy_info, index, text_sha)
             chunk_rows.append((doc_id, row["id"], doc.page_content, index, strategy_info))
     insert_chunks(conn, chunk_rows)
-    conn.close()
 
 
 if __name__ == '__main__':
     conn = connect_chunks()
-    chunk_rows = conn.execute("SELECT id FROM saved_items WHERE content_text IS NOT NULL").fetchall()
-    item_ids = [row["id"] for row in chunk_rows]
-    process_document(item_ids)
+    process_document(conn, ids_with_text(conn))
     rows = count_by_item(conn)
     for row, count in rows:
         print(f"{row}: {count}")

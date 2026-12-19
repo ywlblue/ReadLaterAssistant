@@ -290,7 +290,7 @@ def run_case(case: dict) -> dict:
             mock.patch.object(api, "fetch_url", fake_fetch_factory(case.get("setup", {}).get("pages", {}))),
             mock.patch.object(api, "save_snapshot", lambda item_id, snap: f"{item_id}.html"),
             # Indexing a new save needs real chunking/embedding; workflow cases test the chat flow, not indexing.
-            mock.patch.object(api, "process_document", lambda ids: None),
+            mock.patch.object(api, "process_document", lambda conn, ids: None),
             mock.patch.object(api, "build_index", lambda *a, **k: None),
             # The model is bound as a default argument, so wrap each caller instead of patching model.get_response.
             mock.patch.object(api, "digest", lambda text: real_digest(text, call_model=model)),
