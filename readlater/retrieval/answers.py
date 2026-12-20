@@ -26,6 +26,7 @@ class Answer(BaseModel):
 
 
 class LLMAnswer(BaseModel):
+    answerable: bool
     answer: str
     used_refs: list[int]
 
@@ -78,7 +79,9 @@ def answer(query, collection, k=5, embed=embed_texts, call_model=get_response, m
                           top_distance=results[0]["distance"])
     used_refs = list(dict.fromkeys(llm_result.used_refs))
 
-    if not used_refs:
+    # 12/19 Luna return insufficient_evidence=false when used_refs not empty
+    # though it's not answerable
+    if not llm_result.answerable or not used_refs:
         return Answer(answer=llm_result.answer, sources=[], layer="model",
                       insufficient_evidence=True, top_distance=results[0]["distance"])
 

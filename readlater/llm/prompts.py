@@ -21,11 +21,13 @@ Rules:
 2. Only cite context that supports your claims.
 3. used_refs must contain exactly the reference numbers cited in the answer.
 4. If the context is insufficient, explain the limitation.
-5. If no context supports an answer, return an empty used_refs list.
+5. Set "answerable" to false if the context does not answer the question,
+   even if some context is related. In that case return an empty used_refs list.
 
 Return valid JSON with this structure:
 {{
     "answer": "Your answer with citations such as [1][3]",
+    "answerable": true,
     "used_refs": [1, 3]
 }}
 """

@@ -127,7 +127,7 @@ class FakeModel:
 
     GOOD_DIGEST = json.dumps({"summary": "Fake summary sentence one. Fake sentence two.",
                               "tags": ["fake", "offline", "test"], "content_type": "article"})
-    GOOD_ANSWER = json.dumps({"answer": "Fake grounded answer [1].", "used_refs": [1]})
+    GOOD_ANSWER = json.dumps({"answer": "Fake grounded answer [1].", "answerable": True, "used_refs": [1]})
     GOOD_REASON = "Fake reason from stored summary."
 
     def __init__(self, mode: str):
@@ -153,7 +153,7 @@ class FakeModel:
             return "this is not json" if json_mode else self.GOOD_REASON
         if self.mode == "bad_ref":  # valid JSON, but cites a source that was never in the context
             if json_mode and "used_refs" in instructions:
-                return json.dumps({"answer": "Made-up answer [9].", "used_refs": [9]})
+                return json.dumps({"answer": "Made-up answer [9].", "answerable": True, "used_refs": [9]})
             return self._good(instructions, json_mode)
         if self.mode == "bad_then_ok":
             if self.calls == 1:

@@ -12,15 +12,15 @@ def fake_embed(texts): return [[1.0, 0.0, 0.0] for _ in texts]
 
 
 def fake_call_model_1(instructions, query, json_mode): return json.dumps(
-    {"answer": "UDP is connectionless [1].", "used_refs": [1]})
+    {"answerable": True, "answer": "UDP is connectionless [1].", "used_refs": [1]})
 
 
 def fake_call_model_2(instructions, query, json_mode): return json.dumps(
-    {"answer": "UDP is connectionless [2].", "used_refs": [2]})
+    {"answerable": True, "answer": "UDP is connectionless [2].", "used_refs": [2]})
 
 
 def fake_call_model_invalid_ref(instructions, query, json_mode): return json.dumps(
-    {"answer": "UDP is connectionless [9].", "used_refs": [9]})
+    {"answerable": True, "answer": "UDP is connectionless [9].", "used_refs": [9]})
 
 
 def fake_call_model_invalid_json(instructions, query, json_mode): return "Hello World"
@@ -31,10 +31,20 @@ def fake_call_model_must_not_run(instructions, query, json_mode):
 
 
 def fake_call_model_empty_ref(instructions, query, json_mode): return json.dumps(
-    {"answer": "Bla bla bla.", "used_refs": []})
+    {"answerable": False, "answer": "Bla bla bla.", "used_refs": []})
 
 
 def fake_call_model_empty_response(instructions, query, json_mode): return {}
+
+
+def fake_call_model_not_answerable_but_cites(instructions, query, json_mode): return json.dumps(
+    {"answer": "The context covers DNS over QUIC, not the QUIC handshake [1].",
+     "answerable": False, "used_refs": [1]})
+
+
+def fake_call_model_missing_answerable(instructions, query, json_mode): return json.dumps(
+    {"answer": "The context covers DNS over QUIC, not the QUIC handshake [1].",
+     "used_refs": [1]})
 
 
 @pytest.fixture
@@ -112,4 +122,20 @@ def test_answer_with_retry(collection):
     result = answer("Test question", collection, embed=fake_embed, call_model=fake_call_model_empty_response)
     assert result.sources == []
     assert result.insufficient_evidence
+    assert result.layer == "model_error"
+
+
+def test_not_answerable_overrides_used_refs(collection):
+    result = answer("How does QUIC's handshake work?", collection, embed=fake_embed,
+                    call_model=fake_call_model_not_answerable_but_cites)
+    assert result.insufficient_evidence
+    assert result.sources == []
+    assert result.layer == "model"
+
+
+def test_missing_answerable(collection):
+    result = answer("A question", collection, embed=fake_embed,
+                    call_model=fake_call_model_missing_answerable)
+    assert result.insufficient_evidence
+    assert result.sources == []
     assert result.layer == "model_error"

@@ -169,7 +169,7 @@ Files: `eval/results/2026-11-16_dev_ask_audit.{jsonl,md}`, `eval/results/2026-11
 | 11/10 | Filter correctness checked for every returned item | 6/6 for all methods | Yes |
 | 11/11 | Threshold 0.6 → 0.58 (one change, failure cluster: q17) | Fixed q17, but wrongly refused q10 | **No, keep 0.6** |
 | 11/16 | Answer model gpt-4o → gpt-6-luna (effort `none`) | Ask audit 10/10 and 10/10; ~20x cheaper; ~2x slower; QUIC no-evidence case no longer refused | Yes (gpt-4o shuts down 2027-01-14) |
-
+| 12/19 | Ask: required `answerable` field; answerable=false → insufficient evidence even if used_refs is not empty | effort=low alone did not fix QUIC; with the rule: no-evidence 5/5 (was 4/5), Ask audit 10/10 relevant + 10/10 citation supported, 0 wrong refusals, workflow 20/20, cost ~$0.0018 / 10 asks | Yes |
 Details: `eval/results/2026-11-04_disagreements.md`, `2026-11-08_hybrid-failures.md`,
 `2026-11-11_threshold-0.58.md`.
 
@@ -247,6 +247,7 @@ Hybrid stays in the code (`--search hybrid`) as a candidate. It is not the defau
   vague memories. Real use may show bigger differences between methods.
 - Only 6 no-evidence and 6 filter cases. One case = a big jump in the rate.
 - Final test (20 cases) is not scored yet. It runs once in Sprint 4 with this configuration.
+- For the QUIC query, though it's not answerable and the referenced lists are empty, the ref is still being mentioned in the answer.
 
 ### When to revisit
 After I collect real queries from self-use (they go into a dev/regression set, never the final test):
