@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-11-17T00:46:37.793631+00:00",
-  "git_commit": "9943825",
+  "run_at": "2026-12-20T05:24:49.742340+00:00",
+  "git_commit": "393eea8",
   "cases_file": "eval/workflow-cases.jsonl",
   "passed": 20,
   "total": 20,
@@ -51,7 +51,7 @@
       "replies": [
         {
           "send": "/review",
-          "reply": "1. Caching basics (2026-10-18)\n   https://example0.com/item0\n   Why: Fake reason from stored summary.\n   ID: item00\n\n2. Load balancing (2026-10-19)\n   https://example1.com/item1\n   Why: Fake reason from stored summary.\n   ID: item01\n\nRequest ID: f5d9d711-13e0-47e7-9fef-43a46564a7d4\nReply /opened ID to record opened"
+          "reply": "1. Caching basics (2026-11-20)\n   https://example0.com/item0\n   Why: Fake reason from stored summary.\n   ID: item00\n\n2. Load balancing (2026-11-21)\n   https://example1.com/item1\n   Why: Fake reason from stored summary.\n   ID: item01\n\nRequest ID: cdd1a261-b67f-4915-af34-898faca171e1\nReply /opened ID to record opened"
         },
         {
           "send": "/review",
@@ -59,7 +59,7 @@
         }
       ],
       "model_calls": 2,
-      "latency_ms": 12.3
+      "latency_ms": 11.8
     },
     {
       "id": "W02",
@@ -73,7 +73,7 @@
         }
       ],
       "model_calls": 0,
-      "latency_ms": 4.2
+      "latency_ms": 4.6
     },
     {
       "id": "W03",
@@ -83,11 +83,11 @@
       "replies": [
         {
           "send": "/ask what is my passport number",
-          "reply": "No saved item has enough evidence to answer this.\n\n\nRequest ID: a5ceaea0-654b-4549-b79f-a9cc049f9b69\nReply /found ID or /missed ID"
+          "reply": "No saved item has enough evidence to answer this.\n\n\nRequest ID: 9d3fd8e9-7f02-4833-84e8-37560311020a\nReply /found ID or /missed ID"
         }
       ],
       "model_calls": 0,
-      "latency_ms": 10.1
+      "latency_ms": 5.4
     },
     {
       "id": "W04",
@@ -101,7 +101,7 @@
         }
       ],
       "model_calls": 2,
-      "latency_ms": 4.9
+      "latency_ms": 5.3
     },
     {
       "id": "W05",
@@ -115,7 +115,7 @@
         }
       ],
       "model_calls": 0,
-      "latency_ms": 3.7
+      "latency_ms": 2.9
     },
     {
       "id": "W06",
@@ -133,7 +133,7 @@
         }
       ],
       "model_calls": 1,
-      "latency_ms": 5.3
+      "latency_ms": 5.0
     },
     {
       "id": "W07",
@@ -147,7 +147,7 @@
         }
       ],
       "model_calls": 0,
-      "latency_ms": 5.5
+      "latency_ms": 4.1
     },
     {
       "id": "W08",
@@ -161,7 +161,7 @@
         }
       ],
       "model_calls": 2,
-      "latency_ms": 4.5
+      "latency_ms": 4.2
     },
     {
       "id": "W09",
@@ -175,7 +175,7 @@
         }
       ],
       "model_calls": 1,
-      "latency_ms": 4.2
+      "latency_ms": 4.4
     },
     {
       "id": "W10",
@@ -189,7 +189,7 @@
         }
       ],
       "model_calls": 1,
-      "latency_ms": 5.8
+      "latency_ms": 4.9
     },
     {
       "id": "W11",
@@ -199,15 +199,15 @@
       "replies": [
         {
           "send": "/ask how does caching work",
-          "reply": "Fake grounded answer [1].\n\n[1] https://cache.dev/basics\n\nRequest ID: 31479580-164d-4b0f-95f5-d832851bb647\nReply /found ID or /missed ID"
+          "reply": "Fake grounded answer [1].\n\n[1] https://cache.dev/basics\n\nRequest ID: 039a1736-6211-4be9-8cac-167a9b7d2c84\nReply /found ID or /missed ID"
         },
         {
-          "send": "/found 31479580-164d-4b0f-95f5-d832851bb647",
+          "send": "/found 039a1736-6211-4be9-8cac-167a9b7d2c84",
           "reply": "Recorded"
         }
       ],
       "model_calls": 1,
-      "latency_ms": 14.9
+      "latency_ms": 7.7
     },
     {
       "id": "W12",
@@ -217,11 +217,11 @@
       "replies": [
         {
           "send": "/ask how does caching work",
-          "reply": "The model did not respond in time. Please try again.\n\n\nRequest ID: 5afdbb74-78cd-4e5c-8496-3dbc2bb957ed\nReply /found ID or /missed ID"
+          "reply": "The model did not respond in time. Please try again.\n\n\nRequest ID: 5204c774-ec14-462e-9801-463982c210c3\nReply /found ID or /missed ID"
         }
       ],
       "model_calls": 1,
-      "latency_ms": 6.2
+      "latency_ms": 7.3
     },
     {
       "id": "W13",
@@ -231,11 +231,11 @@
       "replies": [
         {
           "send": "/ask how does caching work",
-          "reply": "The model returned an invalid response.\n\n\nRequest ID: d6c1caf1-942e-4038-9a6f-2ea579f31997\nReply /found ID or /missed ID"
+          "reply": "The model returned an invalid response.\n\n\nRequest ID: a448c654-567b-4467-a6fe-78f507b9d9dd\nReply /found ID or /missed ID"
         }
       ],
       "model_calls": 2,
-      "latency_ms": 6.0
+      "latency_ms": 6.8
     },
     {
       "id": "W14",
@@ -245,11 +245,11 @@
       "replies": [
         {
           "send": "/ask how does caching work",
-          "reply": "The model returned an invalid response.\n\n\nRequest ID: cf5a2143-bf0e-4238-b419-60fd21d58bc6\nReply /found ID or /missed ID"
+          "reply": "The model returned an invalid response.\n\n\nRequest ID: 6b4a7281-12ba-4d59-bdfb-5702aaf60ffe\nReply /found ID or /missed ID"
         }
       ],
       "model_calls": 2,
-      "latency_ms": 5.7
+      "latency_ms": 6.3
     },
     {
       "id": "W15",
@@ -259,11 +259,11 @@
       "replies": [
         {
           "send": "/ask what is my passport number",
-          "reply": "No saved item has enough evidence to answer this.\n\n\nRequest ID: a71d551c-1352-4387-b004-3518149594de\nReply /found ID or /missed ID"
+          "reply": "No saved item has enough evidence to answer this.\n\n\nRequest ID: 7b894fca-5192-4f9c-9c1a-b354e2fa6900\nReply /found ID or /missed ID"
         }
       ],
       "model_calls": 0,
-      "latency_ms": 5.9
+      "latency_ms": 6.0
     },
     {
       "id": "W16",
@@ -273,15 +273,15 @@
       "replies": [
         {
           "send": "/find balancing traffic",
-          "reply": "1. Load balancing (20261019)\n   https://lb.dev/intro\n\nWeaker matches:\n2. Caching basics (20261018)\n   https://cache.dev/basics\n\nRequest ID: aa226d1b-a999-4f1c-813e-23a1bc95013d\nReply /found ID or /missed ID"
+          "reply": "1. Load balancing (20261121)\n   https://lb.dev/intro\n\nWeaker matches:\n2. Caching basics (20261120)\n   https://cache.dev/basics\n\nRequest ID: 2bf64575-81ee-4fd8-af49-6f00d6186d9e\nReply /found ID or /missed ID"
         },
         {
-          "send": "/missed aa226d1b-a999-4f1c-813e-23a1bc95013d",
+          "send": "/missed 2bf64575-81ee-4fd8-af49-6f00d6186d9e",
           "reply": "Recorded"
         }
       ],
       "model_calls": 0,
-      "latency_ms": 7.3
+      "latency_ms": 7.7
     },
     {
       "id": "W17",
@@ -295,11 +295,11 @@
         },
         {
           "send": "/ask how does caching work",
-          "reply": "Search is not available right now. Please try again later.\n\n\nRequest ID: d6718ebd-6a47-4656-a800-f92f28b6e3d7\nReply /found ID or /missed ID"
+          "reply": "Search is not available right now. Please try again later.\n\n\nRequest ID: 448b0261-c514-4cc8-b3dc-8a6124b5ab22\nReply /found ID or /missed ID"
         }
       ],
       "model_calls": 0,
-      "latency_ms": 6.1
+      "latency_ms": 6.3
     },
     {
       "id": "W18",
@@ -321,7 +321,7 @@
         }
       ],
       "model_calls": 0,
-      "latency_ms": 3.9
+      "latency_ms": 4.2
     },
     {
       "id": "W19",
@@ -331,11 +331,11 @@
       "replies": [
         {
           "send": "/review",
-          "reply": "1. Old pick (2026-10-20)\n   https://example2.com/item2\n   Why: Saved on 2026-10-20, not opened yet: Old pick summary.\n   ID: item02\n\n2. Never picked (2026-10-21)\n   https://example3.com/item3\n   Why: Saved on 2026-10-21, not opened yet: Never picked summary.\n   ID: item03\n\nRequest ID: 5b08f868-2e8f-48f0-98c7-e32a5e54b007\nReply /opened ID to record opened"
+          "reply": "1. Old pick (2026-11-22)\n   https://example2.com/item2\n   Why: Saved on 2026-11-22, not opened yet: Old pick summary.\n   ID: item02\n\n2. Never picked (2026-11-23)\n   https://example3.com/item3\n   Why: Saved on 2026-11-23, not opened yet: Never picked summary.\n   ID: item03\n\nRequest ID: e45c42c1-d7cf-4337-8ad8-30a413d3459f\nReply /opened ID to record opened"
         }
       ],
       "model_calls": 2,
-      "latency_ms": 4.4
+      "latency_ms": 4.7
     },
     {
       "id": "W20",
@@ -353,7 +353,7 @@
         }
       ],
       "model_calls": 0,
-      "latency_ms": 3.1
+      "latency_ms": 3.5
     }
   ]
 }
