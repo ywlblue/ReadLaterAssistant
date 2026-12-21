@@ -1,0 +1,5 @@
+# Allow-list: nothing goes into the image unless named here, so .env and data/ can never leak in.
+*
+!requirements.txt
+!readlater/
+**/__pycache__/

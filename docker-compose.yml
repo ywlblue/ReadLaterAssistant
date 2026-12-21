@@ -1,0 +1,36 @@
+# Compose reads .env from this folder. ${VAR:?message} stops startup when VAR is missing or empty.
+# Each service only gets the secrets it needs.
+services:
+  api:
+    build: .
+    init: true  # passes the stop signal on, so `docker compose down` is fast
+    restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?set it in .env}
+      OPENAI_MODEL: ${OPENAI_MODEL:?set it in .env}
+      OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT:-}
+      ANONYMIZED_TELEMETRY: "False"  # Chroma
+    volumes:
+      - ./data:/app/data  # SQLite, Chroma and page snapshots live on the host
+    ports:
+      - "127.0.0.1:8000:8000"  # this machine only
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s  # check often while starting, so the bot does not wait 30 s
+
+  bot:
+    build: .  # same Dockerfile; the layers come from the cache
+    command: ["python", "-m", "readlater.bot"]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      READLATER_API_URL: http://api:8000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set it in .env}
+      ACCEPT_BOT_FROM_ID: ${ACCEPT_BOT_FROM_ID:?set it in .env}

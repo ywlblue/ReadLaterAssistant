@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from readlater.retrieval.answers import answer, Answer, Source
 from readlater.retrieval.chroma_config import open_for_api
 from readlater.store.db import get_connection
+from readlater.store.items import count_items
 from readlater.store.events import record_request, update_feedback
 from readlater.store.schema import init_db
 from readlater.logging_config import setup_logging
@@ -64,6 +65,12 @@ class SaveResponse(BaseModel):
     title: Optional[str] = None
     error: Optional[str] = None
     warning: Optional[str] = None
+
+
+class HealthResponse(BaseModel):
+    status: str
+    items: int
+    chunks: int
 
 
 class AskRequest(BaseModel):
@@ -130,6 +137,20 @@ ASK_MESSAGE = "request_id=%(request_id)s path=/ask query_len=%(query_len)d laten
 FIND_MESSAGE = "request_id=%(request_id)s path=/find query_len=%(query_len)d latency_ms=%(latency_ms).2f"
 
 REVIEW_MESSAGE = "request_id=%(request_id)s path=/review picks=%(picks)d latency_ms=%(latency_ms).2f"
+
+
+@app.get("/health")
+def health() -> HealthResponse:
+    """Used by the Docker healthcheck. Reads SQLite and Chroma only; never calls OpenAI."""
+    try:
+        conn = get_connection()
+        try:
+            return HealthResponse(status="ok", items=count_items(conn), chunks=chroma_collection.count())
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.exception("health check failed")
+        raise HTTPException(status_code=503, detail="Storage is not available.") from e
 
 
 @app.post("/save")

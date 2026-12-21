@@ -13,6 +13,8 @@ load_dotenv()
 approved_from_id = os.environ["ACCEPT_BOT_FROM_ID"]
 token = os.environ["TELEGRAM_BOT_TOKEN"]
 request_url = f"https://api.telegram.org/bot{token}"
+# In Docker the API is another container, so localhost does not reach it.
+API_URL = os.environ.get("READLATER_API_URL", "http://localhost:8000").rstrip("/")
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -97,7 +99,7 @@ def send_message(text: str, chat_id: str):
 
 def handle_save(text: str):
     response = requests.post(
-        "http://localhost:8000/save",
+        f"{API_URL}/save",
         json={"url": text},
         timeout=120,
     )
@@ -122,7 +124,7 @@ def handle_save(text: str):
 
 def handle_ask(query: str):
     response = requests.post(
-        "http://localhost:8000/ask",
+        f"{API_URL}/ask",
         json={"query": query},
         timeout=120,
     )
@@ -147,7 +149,7 @@ def handle_missed(request_id: str):
 
 def handle_feedback(request_id: str, feedback: str):
     response = requests.post(
-        "http://localhost:8000/feedback",
+        f"{API_URL}/feedback",
         json={"request_id": request_id, "feedback": feedback},
         timeout=120,
     )
@@ -158,7 +160,7 @@ def handle_feedback(request_id: str, feedback: str):
 
 def handle_find(query: str):
     response = requests.post(
-        "http://localhost:8000/find",
+        f"{API_URL}/find",
         json={"query": query},
         timeout=120,
     )
@@ -183,7 +185,7 @@ def handle_find(query: str):
 
 def handle_review(_: str):
     response = requests.post(
-        "http://localhost:8000/review",
+        f"{API_URL}/review",
         timeout=120,
     )
     if err := api_error(response):
@@ -205,7 +207,7 @@ def handle_review(_: str):
 
 def handle_opened(item_id: str):
     response = requests.post(
-        "http://localhost:8000/opened",
+        f"{API_URL}/opened",
         json={"item_id": item_id},
         timeout=120,
     )

@@ -36,3 +36,17 @@ def test_start_reuses_existing_index_without_warning(caplog):
         with TestClient(api.app):
             assert api.chroma_collection.count() == 1
     assert "Chroma index is empty" not in caplog.text
+
+
+def test_health_reports_counts():
+    with TestClient(api.app) as client:
+        response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "items": 0, "chunks": 0}
+
+
+def test_health_is_503_when_storage_is_broken(monkeypatch):
+    with TestClient(api.app) as client:
+        monkeypatch.setattr(api, "chroma_collection", None)
+        response = client.get("/health")
+    assert response.status_code == 503

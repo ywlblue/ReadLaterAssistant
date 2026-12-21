@@ -26,6 +26,19 @@ Milestone notes and test evidence: [docs/milestones/M0.md](docs/milestones/M0.md
 5. Terminal 2: `python -m readlater.bot`
 6. Send a link to the bot. Expected reply: `Saved: <title>`, summary and tags.
 
+### Or run with Docker
+
+1. Fill in `.env` as in step 3 above (`READLATER_DB` is not used in Docker).
+2. Stop any local `uvicorn` and `python -m readlater.bot` first: Telegram allows one poller per bot,
+   and two processes must not write the same Chroma folder.
+3. `docker compose up --build -d`
+4. `curl localhost:8000/health` → `{"status":"ok","items":...,"chunks":...}`
+
+- Data stays in `./data` on the host (SQLite, Chroma, snapshots), so it survives
+  `docker compose down` and rebuilds. A clean checkout starts with an empty `data/`.
+- A missing variable in `.env` stops startup with a message that names it.
+- The API port is open on this machine only. Logs: `docker compose logs -f`.
+
 Offline tests: `pytest` (no network, no API key needed).
 
 ## Code layout
