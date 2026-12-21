@@ -38,7 +38,7 @@ def ctx(monkeypatch, tmp_path):
     collection = chromadb.EphemeralClient().get_or_create_collection(
         f"test_{uuid.uuid4().hex}", metadata={"hnsw:space": "cosine"}
     )
-    monkeypatch.setattr(api, "chroma_collection", collection)
+    monkeypatch.setattr(api, "open_for_api", lambda: collection)  # called by lifespan
 
     # Real build_index, fake embed
     embed = Mock(side_effect=fake_embed)

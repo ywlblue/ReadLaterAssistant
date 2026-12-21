@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from readlater.retrieval.answers import answer, Answer, Source
-from readlater.retrieval.chroma_config import open_collection
+from readlater.retrieval.chroma_config import open_for_api
 from readlater.store.db import get_connection
 from readlater.store.events import record_request, update_feedback
 from readlater.store.schema import init_db
@@ -25,12 +25,14 @@ from readlater.ingest.urls import InvalidUrlError
 setup_logging()
 logger = logging.getLogger(__name__)
 
-chroma_collection = open_collection()
+chroma_collection = None  # opened in lifespan, so importing this module never touches Chroma
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global chroma_collection
     init_db()  # runs once, before the first request
+    chroma_collection = open_for_api()
     yield  # the app serves requests here
     # code after yield would run at shutdown (nothing to do yet)
 

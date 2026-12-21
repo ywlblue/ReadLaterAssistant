@@ -81,18 +81,12 @@ os.environ.setdefault("OPENAI_API_KEY", "offline")
 
 import chromadb  # noqa: E402
 
-from readlater.retrieval import chroma_config  # noqa: E402
-
-# api.py builds its Chroma collection at import time. Swap it before importing api,
-# so the runner never opens the real index (and works on a clean checkout).
 _chroma = chromadb.EphemeralClient()
 
 
 def _new_collection():
     return _chroma.create_collection(f"wf_{uuid.uuid4().hex}", metadata={"hnsw:space": "cosine"})
 
-
-chroma_config.open_collection = _new_collection
 
 from readlater import api  # noqa: E402
 from readlater import save_flow  # noqa: E402
@@ -283,7 +277,8 @@ def run_case(case: dict) -> dict:
         collection = _new_collection()
         patches = [
             mock.patch.object(db, "DB_PATH", db_path),
-            mock.patch.object(api, "chroma_collection", collection),
+            # lifespan calls this at startup, so the runner never opens the real index.
+            mock.patch.object(api, "open_for_api", lambda: collection),
             mock.patch.object(save_flow, "fetch_url", fake_fetch_factory(case.get("setup", {}).get("pages", {}))),
             mock.patch.object(save_flow, "save_snapshot", lambda item_id, snap: f"{item_id}.html"),
             # Indexing a new save needs real chunking/embedding; workflow cases test the chat flow, not indexing.
