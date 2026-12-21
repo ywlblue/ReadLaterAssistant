@@ -1,0 +1,37 @@
+# Runs on every push and pull request. No secrets: tests and the workflow check use fakes,
+# so a clean checkout with no data/ and no API keys must pass.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANONYMIZED_TELEMETRY: "False"  # Chroma
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip  # reuse downloaded packages while requirements.txt is unchanged
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit and API tests
+        run: python -m pytest -q
+
+      - name: Offline workflow check (20 cases, exits 1 on any failure)
+        run: python -m readlater.evals.eval_workflow
+
+      - name: Keep the workflow results
+        if: always()  # also when a case fails, so the failing case can be read
+        uses: actions/upload-artifact@v4
+        with:
+          name: workflow-results
+          path: eval/workflow-results.json
